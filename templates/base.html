@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ branding.app_name }}{% endblock %}</title>
+    <meta name="theme-color" content="#0b6cb7">
+    <link rel="icon" href="{{ url_for('favicon') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+{% set ep = request.endpoint or '' %}
+<body class="page-{{ ep or 'app' }} theme-light{% if current_user %} app-shell{% endif %}">
+{% if current_user %}
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<header class="topbar">
+    <div class="topbar-leading">
+        <label for="nav-toggle" class="mobile-nav-btn" aria-label="Ouvrir le menu de navigation"><span>☰</span></label>
+        <a href="{{ url_for('dashboard') }}" class="brand-inline brand-inline-link brand-inline-minimal">
+            <div class="brand-wordmark">
+                <strong>{{ branding.app_name }}</strong>
+                <div class="muted topbar-sub">{{ branding.tagline }}</div>
+            </div>
+        </a>
+        <button type="button" class="shell-toggle shell-toggle-desktop" data-shell-toggle aria-label="Réduire le menu latéral">⇤</button>
+    </div>
+    <div class="topbar-search">
+        <form method="get" action="{{ url_for('global_search') }}" class="global-search-form premium-search-form">
+            <div class="search-field search-command-field">
+                <span class="search-icon">⌕</span>
+                <input id="global-search-input" type="search" name="q" value="{{ request.args.get('q', '') if ep == 'global_search' else '' }}" placeholder="Recherche globale" autocomplete="off" aria-label="Recherche globale" enterkeyhint="search">
+            </div>
+            <button type="submit" class="btn btn-light btn-quiet">OK</button>
+        </form>
+    </div>
+    <div class="topbar-actions">
+        <div class="topbar-status-group">
+            <div class="system-chip">
+                <span class="system-chip-label">Aujourd'hui</span>
+                <strong data-live-date>--</strong>
+                <small data-live-time>--:--</small>
+            </div>
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="Passer en mode sombre">
+                <span class="theme-toggle-badge" data-theme-icon>☾</span>
+                <span class="theme-toggle-text" data-theme-label>Mode sombre</span>
+            </button>
+            <div class="user-pill">
+                <span class="user-pill-label">Session active</span>
+                <strong>{{ current_user.full_name }}</strong>
+                <span>{{ current_user.role.label }}</span>
+            </div>
+        </div>
+        <div class="topbar-link-group">
+            <a class="btn btn-light btn-quiet" href="{{ url_for('account_password') }}">Mot de passe</a>
+            <a class="btn btn-light btn-quiet" href="{{ url_for('logout') }}">Déconnexion</a>
+        </div>
+    </div>
+</header>
+<label for="nav-toggle" class="mobile-nav-overlay" aria-hidden="true"></label>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-brand sidebar-brand-clean sidebar-brand-textonly">
+            <div class="sidebar-brand-main">
+                <div class="sidebar-brand-text">
+                    <strong>{{ branding.app_name }}</strong>
+                    <span>{{ branding.tagline }}</span>
+                </div>
+            </div>
+            <div class="sidebar-brand-actions">
+                <label for="nav-toggle" class="mobile-nav-close" aria-label="Fermer le menu">✕</label>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Pilotage</div>
+            <a class="nav-link {% if ep == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-icon">DB</span><span class="nav-link-text">Tableau de bord</span></a>
+            {% if can('reports.view') %}<a class="nav-link {% if ep == 'today_report' %}active{% endif %}" href="{{ url_for('today_report') }}"><span class="nav-icon">JR</span><span class="nav-link-text">Rapport du jour</span></a>{% endif %}
+            {% if can('reports.view') %}<a class="nav-link {% if ep in ['statistics_report', 'statistics'] %}active{% endif %}" href="{{ url_for('statistics_report') }}"><span class="nav-icon">ST</span><span class="nav-link-text">Statistiques</span></a>{% endif %}
+
+            <div class="sidebar-section-label">Académique</div>
+            {% if can('students.view') %}<a class="nav-link {% if ep == 'students' or ep.startswith('student_') or ep.startswith('enrollment_') %}active{% endif %}" href="{{ url_for('students') }}"><span class="nav-icon">ET</span><span class="nav-link-text">Étudiants</span></a>{% endif %}
+            {% if can('teachers.view') %}<a class="nav-link {% if ep == 'teachers' or ep.startswith('teacher_') %}active{% endif %}" href="{{ url_for('teachers') }}"><span class="nav-icon">PR</span><span class="nav-link-text">Professeurs</span></a>{% endif %}
+            {% if can('subjects.manage') %}<a class="nav-link {% if ep == 'subjects' or ep.startswith('subject_') %}active{% endif %}" href="{{ url_for('subjects') }}"><span class="nav-icon">MT</span><span class="nav-link-text">Matières</span></a>{% endif %}
+            {% if can('levels.manage') %}<a class="nav-link {% if ep == 'levels' or ep.startswith('level_') %}active{% endif %}" href="{{ url_for('levels') }}"><span class="nav-icon">NV</span><span class="nav-link-text">Niveaux</span></a>{% endif %}
+            {% if can('groups.view') %}<a class="nav-link {% if ep == 'groups' or ep.startswith('group_') %}active{% endif %}" href="{{ url_for('groups') }}"><span class="nav-icon">GP</span><span class="nav-link-text">Groupes</span></a>{% endif %}
+            {% if can('classrooms.manage') %}<a class="nav-link {% if ep == 'classrooms' or ep.startswith('classroom_') %}active{% endif %}" href="{{ url_for('classrooms') }}"><span class="nav-icon">SL</span><span class="nav-link-text">Salles</span></a>{% endif %}
+            {% if can('schedules.view') %}<a class="nav-link {% if ep == 'schedules' or ep.startswith('schedule_') %}active{% endif %}" href="{{ url_for('schedules') }}"><span class="nav-icon">ED</span><span class="nav-link-text">Emploi du temps</span></a>{% endif %}
+            {% if can('attendance.view') %}<a class="nav-link {% if ep == 'attendance' or ep.startswith('attendance_') %}active{% endif %}" href="{{ url_for('attendance') }}"><span class="nav-icon">PR</span><span class="nav-link-text">Présences / absences</span></a>{% endif %}
+            {% if can('certificates.manage') %}<a class="nav-link {% if ep == 'certificates' or ep.startswith('certificate_') %}active{% endif %}" href="{{ url_for('certificates') }}"><span class="nav-icon">AT</span><span class="nav-link-text">Attestations</span></a>{% endif %}
+
+            <div class="sidebar-section-label">Finance & communication</div>
+            {% if can('payments.view') %}<a class="nav-link {% if ep == 'payments' or ep.startswith('payment_') %}active{% endif %}" href="{{ url_for('payments') }}"><span class="nav-icon">PA</span><span class="nav-link-text">Paiements</span></a>{% endif %}
+            {% if can('notifications.view') %}<a class="nav-link {% if ep == 'notifications' %}active{% endif %}" href="{{ url_for('notifications') }}"><span class="nav-icon">WS</span><span class="nav-link-text">WhatsApp / SMS</span></a>{% endif %}
+            {% if can('reports.view') %}<a class="nav-link {% if ep == 'cash_daily_report' %}active{% endif %}" href="{{ url_for('cash_daily_report') }}"><span class="nav-icon">CJ</span><span class="nav-link-text">Caisse journalière</span></a>{% endif %}
+            {% if can('reports.view') %}<a class="nav-link {% if ep == 'cash_monthly_report' %}active{% endif %}" href="{{ url_for('cash_monthly_report') }}"><span class="nav-icon">CM</span><span class="nav-link-text">Caisse mensuelle</span></a>{% endif %}
+            {% if can('reports.view') %}<a class="nav-link {% if ep == 'unpaid_report' %}active{% endif %}" href="{{ url_for('unpaid_report') }}"><span class="nav-icon">IM</span><span class="nav-link-text">Rapport des impayés</span></a>{% endif %}
+            {% if can('reports.view') %}<a class="nav-link {% if ep == 'attendance_report' %}active{% endif %}" href="{{ url_for('attendance_report') }}"><span class="nav-icon">RA</span><span class="nav-link-text">Rapport des absences</span></a>{% endif %}
+
+            <div class="sidebar-section-label">Administration</div>
+            {% if can('backups.manage') %}<a class="nav-link {% if ep == 'database_backups' %}active{% endif %}" href="{{ url_for('database_backups') }}"><span class="nav-icon">SV</span><span class="nav-link-text">Sauvegarde base</span></a>{% endif %}
+            {% if can('activity.view') %}<a class="nav-link {% if ep == 'activity_logs' %}active{% endif %}" href="{{ url_for('activity_logs') }}"><span class="nav-icon">LG</span><span class="nav-link-text">Historique des actions</span></a>{% endif %}
+            {% if can('users.manage') %}<a class="nav-link {% if ep == 'users' or ep.startswith('user_') %}active{% endif %}" href="{{ url_for('users') }}"><span class="nav-icon">US</span><span class="nav-link-text">Utilisateurs</span></a>{% endif %}
+            {% if can('roles.view') %}<a class="nav-link {% if ep == 'roles' %}active{% endif %}" href="{{ url_for('roles') }}"><span class="nav-icon">RL</span><span class="nav-link-text">Rôles & permissions</span></a>{% endif %}
+        </nav>
+
+        <div class="sidebar-footer muted">
+            <div class="sidebar-footer-card">
+                <strong>{{ branding.company_name }}</strong>
+                <span>{{ branding.address }}</span>
+                <span>Tél : {{ branding.phone }}</span>
+            </div>
+            <div class="sidebar-footer-note"><span class="status-dot success pulse"></span><span>Système opérationnel • {{ branding.app_name }}</span></div>
+        </div>
+    </aside>
+    <main class="content">
+        <div class="content-shell">
+{% else %}
+    <button type="button" class="theme-toggle auth-theme-toggle" data-theme-toggle aria-label="Passer en mode sombre">
+        <span class="theme-toggle-badge" data-theme-icon>☾</span>
+        <span class="theme-toggle-text" data-theme-label>Mode sombre</span>
+    </button>
+    <main class="auth-page">
+{% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack {% if not current_user %}narrow{% endif %}">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+{% if current_user %}
+        </div>
+    </main>
+</div>
+<button type="button" class="scroll-top" data-scroll-top aria-label="Retour en haut">↑</button>
+{% else %}
+    </main>
+{% endif %}
+<script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Rapport des impayés{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Rapport des impayés</h1>
+        <p class="muted">Suivi des paiements manquants par élève et par groupe.</p>
+    </div>
+    <div class="action-bar">
+        <a class="btn btn-light" href="{{ url_for('unpaid_report_pdf', month=month_value, scope=scope) }}">PDF</a>
+    </div>
+</div>
+<form class="toolbar" method="get">
+    <label>Mois <input type="month" name="month" value="{{ month_value }}"></label>
+    <label>Vue
+        <select name="scope">
+            <option value="all" {% if scope == 'all' %}selected{% endif %}>Tous les impayés</option>
+            <option value="overdue" {% if scope == 'overdue' %}selected{% endif %}>En retard seulement</option>
+        </select>
+    </label>
+    <button class="btn" type="submit">Actualiser</button>
+</form>
+<div class="stats-grid four">
+    <div class="stat-card"><span>Période</span><strong>{{ report.period_label }}</strong></div>
+    <div class="stat-card"><span>Échéances impayées</span><strong>{{ report.totals.count }}</strong></div>
+    <div class="stat-card"><span>Montant restant</span><strong>{{ report.totals.total_remaining|money }}</strong></div>
+    <div class="stat-card"><span>En retard</span><strong>{{ report.totals.overdue_count }}</strong></div>
+</div>
+<div class="split-grid">
+    <section class="card">
+        <h2>Résumé</h2>
+        <table class="table">
+            <tbody>
+                <tr><th>Non payés</th><td>{{ report.totals.unpaid_count }}</td></tr>
+                <tr><th>Partiels</th><td>{{ report.totals.partial_count }}</td></tr>
+                <tr><th>Total dû</th><td>{{ report.totals.total_due|money }}</td></tr>
+                <tr><th>Total payé</th><td>{{ report.totals.total_paid|money }}</td></tr>
+            </tbody>
+        </table>
+    </section>
+    <section class="card">
+        <h2>Par groupe</h2>
+        <table class="table">
+            <thead><tr><th>Groupe</th><th>Élèves</th><th>Reste</th></tr></thead>
+            <tbody>
+            {% for row in report.group_rows %}
+                <tr><td>{{ row.name }}</td><td>{{ row.count }}</td><td>{{ row.remaining|money }}</td></tr>
+            {% else %}
+                <tr><td colspan="3">Aucun impayé pour cette période.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+<section class="card">
+    <h2>Détail des impayés</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Élève</th>
+                <th>Groupe</th>
+                <th>Statut</th>
+                <th>Dernier paiement</th>
+                <th>Prochaine échéance</th>
+                <th>Mensualité</th>
+                <th>Payé</th>
+                <th>Reste</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in report.rows %}
+            <tr>
+                <td><a href="{{ url_for('student_detail', student_id=row.student.id) }}">{{ row.student.full_name }}</a></td>
+                <td>{% if row.group %}{{ entity.group_link(row.group, row.group.group_code, 'compact') }}{% else %}-{% endif %}</td>
+                <td>
+                    {% if row.enrollment.payment_urgency_level == 'danger' %}
+                        <span class="badge danger">En retard</span>
+                    {% elif row.is_unpaid %}
+                        <span class="badge danger">Non payé</span>
+                    {% else %}
+                        <span class="badge warning">Partiel</span>
+                    {% endif %}
+                </td>
+                <td>{{ row.last_payment_date.strftime('%d/%m/%Y') if row.last_payment_date else '-' }}</td>
+                <td>{{ row.enrollment.next_payment_date.strftime('%d/%m/%Y') if row.enrollment.next_payment_date else '-' }}</td>
+                <td>{{ row.due|money }}</td>
+                <td>{{ row.paid|money }}</td>
+                <td>{{ row.remaining|money }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="8">Aucun impayé pour cette période.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

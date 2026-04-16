@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-header dashboard-header modern-page-header">
+    <div>
+        <span class="eyebrow">Vue opérationnelle</span>
+        <h1>Tableau de bord</h1>
+        <p class="muted">Vue centrale de {{ branding.app_name }} : cours du jour, salles occupées, paiements, alertes importantes et suivi rapide de présence.</p>
+    </div>
+    <div class="action-bar compact-actions">
+        {% if can('reports.view') %}<a class="btn btn-light" href="{{ url_for('today_report') }}">Vue imprimable</a>{% endif %}
+        {% if can('reports.view') %}<a class="btn" href="{{ url_for('statistics_report') }}">Statistiques avancées</a>{% endif %}
+    </div>
+</div>
+
+<section class="card premium-command-center">
+    <div class="command-center-copy">
+        <span class="eyebrow">{{ branding.app_name }} · Command center</span>
+        <h2>Pilotage premium de la journée</h2>
+        <p class="muted">Un accès plus direct aux modules importants, avec une lecture rapide des chiffres clés de {{ branding.app_name }}.</p>
+        <div class="brand-status-row">
+            <span class="brand-mini-badge">Identité visuelle intégrée</span>
+            <span class="brand-inline-note">Palette officielle bleu / vert + logo du centre dans les écrans principaux</span>
+        </div>
+        <div class="command-stat-row">
+            <div class="command-stat">
+                <span>Revenu du mois</span>
+                <strong>{{ counts.monthly_revenue|money }} DH</strong>
+            </div>
+            <div class="command-stat">
+                <span>Présences en attente</span>
+                <strong>{{ pending_enrollments|length }}</strong>
+            </div>
+            <div class="command-stat">
+                <span>Alertes à suivre</span>
+                <strong>{{ counts.monthly_unpaid + counts.monthly_partial }}</strong>
+            </div>
+        </div>
+    </div>
+    <div class="command-center-grid">
+        {% if can('students.view') %}
+        <a class="command-tile" href="{{ url_for('students') }}">
+            <span class="command-tile-kicker">Étudiants</span>
+            <strong>{{ counts.students }}</strong>
+            <small>Fiches, inscriptions et suivi quotidien.</small>
+        </a>
+        {% endif %}
+        {% if can('groups.view') %}
+        <a class="command-tile" href="{{ url_for('groups') }}">
+            <span class="command-tile-kicker">Groupes</span>
+            <strong>{{ counts.groups }}</strong>
+            <small>Relations avec professeurs, salles et horaires.</small>
+        </a>
+        {% endif %}
+        {% if can('attendance.view') %}
+        <a class="command-tile" href="{{ url_for('attendance') }}">
+            <span class="command-tile-kicker">Présences</span>
+            <strong>{{ counts.today_courses }}</strong>
+            <small>Cours du jour prêts pour l’appel.</small>
+        </a>
+        {% endif %}
+        {% if can('payments.view') %}
+        <a class="command-tile" href="{{ url_for('payments') }}">
+            <span class="command-tile-kicker">Paiements</span>
+            <strong>{{ counts.payments_today }}</strong>
+            <small>Encaissements validés pour aujourd’hui.</small>
+        </a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="dashboard-hero-banner">
+    <div>
+        <span class="eyebrow">{{ branding.app_name }} prêt pour la journée</span>
+        <h2>Lecture rapide et claire de l’activité du jour</h2>
+        <p class="muted">Les cartes ci-dessous suivent toutes la même structure : horaire, groupe, professeur, salle, puis actions.</p>
+    </div>
+    <div class="dashboard-hero-badges">
+        <span class="badge info">{{ counts.today_courses }} cours aujourd’hui</span>
+        <span class="badge success">{{ counts.groups }} groupes actifs</span>
+        <span class="badge warning">{{ counts.absences_today }} absences du jour</span>
+    </div>
+</section>
+
+<div class="hero-grid">
+    <section class="card dashboard-primary">
+        <div class="section-header">
+            <div>
+                <h2>Cours d’aujourd’hui</h2>
+                <p class="muted strong-hint">Clique sur une carte pour afficher la présence dans le tableau de bord, ou ouvre la fiche complète de la séance.</p>
+            </div>
+            {% if can('schedules.view') %}<a href="{{ url_for('schedules') }}">Voir tout</a>{% endif %}
+        </div>
+
+        <div class="course-button-list">
+            {% for item in today_schedules %}
+                <article class="course-button course-card-pro {% if selected_schedule and selected_schedule.id == item.id %}active{% endif %}" style="border-left: 6px solid {{ item.group.display_color }};">
+                    <a class="course-card-main-link" href="{{ url_for('dashboard', schedule_id=item.id) }}#presence-board">
+                        <div class="course-card-head">
+                            <strong class="course-time">{{ item.start_time.strftime('%H:%M') }} - {{ item.end_time.strftime('%H:%M') }}</strong>
+                            <span class="badge neutral">Aujourd’hui</span>
+                        </div>
+                        <div class="course-info-stack course-info-stack-clean">
+                            <div class="course-line-item course-line-item-clean">
+                                <span>Groupe</span>
+                                <a class="course-link-value" href="{{ url_for('group_detail', group_id=item.group.id) }}">{{ item.group.name }}</a>
+                            </div>
+                            <div class="course-line-item course-line-item-clean">
+                                <span>Professeur</span>
+                                <a class="course-link-value" href="{{ url_for('teacher_detail', teacher_id=item.teacher.id) }}">{{ item.teacher.full_name }}</a>
+                            </div>
+                            <div class="course-line-item course-line-item-clean">
+                                <span>Salle</span>
+                                <strong class="course-plain-value-visible">{{ item.classroom.name if item.classroom else 'Non définie' }}</strong>
+                            </div>
+                        </div>
+                        <p class="course-board-hint">Clique ici pour afficher la présence dans le tableau de bord.</p>
+                    </a>
+                    <div class="course-actions-row">
+                        <a class="btn btn-small" href="{{ url_for('schedule_detail', schedule_id=item.id) }}">Ouvrir la séance</a>
+                        <a class="btn btn-light btn-small" href="{{ url_for('dashboard', schedule_id=item.id) }}#presence-board">Présence rapide</a>
+                    </div>
+                </article>
+            {% else %}
+                <p class="muted">Aucun cours programmé aujourd’hui.</p>
+            {% endfor %}
+        </div>
+
+        {% if selected_schedule %}
+        <div id="presence-board" class="quick-attendance-panel board-panel-highlight">
+            <div class="section-header">
+                <div>
+                    <h3>Présence rapide · {{ selected_group.name }}</h3>
+                    <p class="muted quick-panel-meta">{{ selected_schedule.start_time.strftime('%H:%M') }} - {{ selected_schedule.end_time.strftime('%H:%M') }} · Salle {{ selected_schedule.classroom.name if selected_schedule.classroom else 'Non définie' }} · Cette zone reste intégrée dans le tableau de bord.</p>
+                </div>
+                <a href="{{ url_for('group_students', group_id=selected_group.id) }}">Fiche du groupe</a>
+            </div>
+
+            <div class="entity-cluster dashboard-context-strip">
+                {{ entity.group_link(selected_group, selected_group.group_code ~ ' · ' ~ (selected_group.level.name if selected_group.level else '-'), 'compact') }}
+                {{ entity.teacher_link(selected_schedule.teacher, selected_schedule.teacher.specialization or 'Professeur de la séance', 'compact') }}
+            </div>
+
+            <div class="student-chip-grid">
+                {% for enrollment in selected_group_enrollments %}
+                    {% set marked = selected_attendance_map.get(enrollment.student_id) %}
+                    <form method="post" action="{{ url_for('dashboard_quick_attendance') }}">
+                        <input type="hidden" name="schedule_id" value="{{ selected_schedule.id }}">
+                        <input type="hidden" name="student_id" value="{{ enrollment.student.id }}">
+                        <input type="hidden" name="status" value="present">
+                        <button class="student-chip {% if marked and marked.status == 'present' %}is-present{% elif marked and marked.status == 'absent' %}is-absent{% else %}is-pending{% endif %}" type="submit">
+                            <span class="student-name-link">{{ enrollment.student.full_name }}</span>
+                        </button>
+                    </form>
+                {% else %}
+                    <p class="muted">Aucun élève dans ce groupe.</p>
+                {% endfor %}
+            </div>
+
+            <section class="card inner-card">
+                <div class="section-header-inline">
+                    <div>
+                        <h3>Suivi de présence</h3>
+                        <p class="muted attendance-help">Clique sur le nom d’un élève pour le marquer présent. Pour les élèves restants, utilise le bouton Absent.</p>
+                    </div>
+                </div>
+                <div class="table-shell">
+                    <table class="table modern-table compact-table mobile-stack">
+                        <thead>
+                            <tr>
+                                <th>Élève</th>
+                                <th>État</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enrollment in selected_group_enrollments %}
+                                {% set marked = selected_attendance_map.get(enrollment.student_id) %}
+                                <tr>
+                                    <td data-label="Élève">{{ entity.student_link(enrollment.student, enrollment.student.student_code, 'compact') }}</td>
+                                    <td data-label="État">
+                                        {% if marked %}
+                                            <span class="badge {{ 'success' if marked.status == 'present' else 'danger' }} modern-badge">
+                                                {{ 'Présent' if marked.status == 'present' else 'Absent' }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge warning modern-badge">En attente</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="mobile-stack-actions" data-label="Action">
+                                        {% if not marked or marked.status != 'absent' %}
+                                        <form method="post" action="{{ url_for('dashboard_quick_attendance') }}" class="inline-form">
+                                            <input type="hidden" name="schedule_id" value="{{ selected_schedule.id }}">
+                                            <input type="hidden" name="student_id" value="{{ enrollment.student.id }}">
+                                            <input type="hidden" name="status" value="absent">
+                                            <button class="link-btn danger" type="submit">Absent</button>
+                                        </form>
+                                        {% else %}
+                                            <span class="muted">Déjà absent</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                            <tr><td colspan="3">Aucun élève.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="kpi-stack">
+        <div class="kpi-card">
+            <div class="metric-line">
+                <div>
+                    <h3>Salles occupées</h3>
+                    <p class="muted">Occupation des salles aujourd’hui.</p>
+                </div>
+                <strong>{{ counts.occupied_classrooms }}</strong>
+            </div>
+            <div class="tag-list">
+                {% for room in occupied_classrooms %}
+                    <span class="tag">{{ room }}</span>
+                {% else %}
+                    <span class="muted">Aucune salle occupée.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="metric-line">
+                <div>
+                    <h3>Paiements du jour</h3>
+                    <p class="muted">Encaissements validés aujourd’hui.</p>
+                </div>
+                <strong>{{ counts.payments_today }}</strong>
+            </div>
+            <p class="muted">Chiffre du mois : <strong>{{ counts.monthly_revenue|money }}</strong></p>
+            {% if can('payments.view') %}<a href="{{ url_for('payments') }}">Accéder aux paiements</a>{% endif %}
+        </div>
+
+        <div class="kpi-card">
+            <div class="metric-line">
+                <div>
+                    <h3>Alertes paiements</h3>
+                    <p class="muted">Étudiants à suivre ce mois.</p>
+                </div>
+                <strong>{{ counts.monthly_unpaid + counts.monthly_partial }}</strong>
+            </div>
+            <div class="tag-list">
+                <span class="badge danger">{{ counts.monthly_unpaid }} non payés</span>
+                <span class="badge warning">{{ counts.monthly_partial }} partiels</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="dashboard-secondary-grid">
+    <section class="card">
+        <div class="section-header">
+            <h2>Impayés à surveiller</h2>
+            {% if can('reports.view') %}<a href="{{ url_for('unpaid_report') }}">Rapport détaillé</a>{% endif %}
+        </div>
+        <div class="table-shell">
+            <table class="table small-table mobile-stack">
+                <thead>
+                    <tr>
+                        <th>Étudiant</th>
+                        <th>Groupe</th>
+                        <th>Mensualité</th>
+                        <th>Payé</th>
+                        <th>Reste</th>
+                        <th>Dernier paiement</th>
+                        <th>État</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in due_rows %}
+                    <tr class="{% if row.is_unpaid %}row-alert{% elif row.is_partial %}row-warning{% endif %}">
+                        <td data-label="Étudiant">{{ entity.student_link(row.student, row.student.phone or row.student.student_code, 'compact') }}</td>
+                        <td data-label="Groupe">{{ entity.group_link(row.group, row.group.group_code, 'compact') }}</td>
+                        <td data-label="Mensualité">{{ row.due|money }}</td>
+                        <td data-label="Payé">{{ row.paid|money }}</td>
+                        <td data-label="Reste">{{ row.remaining|money }}</td>
+                        <td data-label="Dernier paiement">{{ row.last_payment_date or '-' }}</td>
+                        <td data-label="État">{% if row.is_unpaid %}<span class="badge danger">Non payé</span>{% elif row.is_partial %}<span class="badge warning">Partiel</span>{% else %}<span class="badge success">Payé</span>{% endif %}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7">Aucun impayé.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-header">
+            <h2>Paiements du jour</h2>
+            <a href="{{ url_for('payments') }}">Voir tout</a>
+        </div>
+        <div class="table-shell">
+            <table class="table small-table mobile-stack">
+                <thead>
+                    <tr>
+                        <th>Étudiant</th>
+                        <th>Groupe</th>
+                        <th>Montant</th>
+                        <th>Type</th>
+                        <th>Reçu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in payments_today %}
+                    <tr>
+                        <td data-label="Étudiant">{{ entity.student_link(item.student, item.student.phone or item.student.student_code, 'compact') }}</td>
+                        <td data-label="Groupe">{{ entity.group_link(item.group, item.group.group_code, 'compact') }}</td>
+                        <td data-label="Montant">{{ item.amount|money }}</td>
+                        <td data-label="Type">{{ item.payment_type }}</td>
+                        <td data-label="Reçu">{% if item.receipt %}<a href="{{ url_for('payment_receipt', payment_id=item.id) }}">{{ item.receipt.receipt_no }}</a>{% else %}-{% endif %}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5">Aucun paiement aujourd’hui.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div class="split-grid">
+    <section class="card">
+        <div class="section-header">
+            <h2>Journal d’activité</h2>
+            {% if can('activity.view') %}<a href="{{ url_for('activity_logs') }}">Historique complet</a>{% endif %}
+        </div>
+        <div class="table-shell">
+            <table class="table small-table mobile-stack">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Action</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_logs %}
+                    <tr>
+                        <td data-label="Date">{{ item.created_at.strftime('%d/%m %H:%M') }}</td>
+                        <td data-label="Action"><span class="badge info">{{ item.action }}</span></td>
+                        <td data-label="Description">{{ item.description }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3">Aucune action récente.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-header">
+            <h2>Vue rapide du centre</h2>
+            <span class="muted">Résumé opérationnel</span>
+        </div>
+        <div class="tag-list space-bottom">
+            <span class="badge success">{{ counts.students }} étudiants inscrits</span>
+            <span class="badge info">{{ counts.teachers }} professeurs</span>
+            <span class="badge warning">{{ counts.monthly_partial }} paiements partiels</span>
+            <span class="badge danger">{{ counts.monthly_unpaid }} non payés</span>
+        </div>
+        <ul class="simple-list">
+            <li>La liste des cours du jour sert aussi de point d’entrée pour la présence.</li>
+            <li>Chaque groupe et chaque professeur restent cliquables depuis les zones principales.</li>
+            <li>Les actions sensibles restent visibles dans le journal d’activité.</li>
+        </ul>
+    </section>
+</div>
+{% endblock %}

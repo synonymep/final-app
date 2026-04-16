@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Sauvegarde de la base{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Sauvegarde de la base</h1>
+        <p class="muted">Créez, téléchargez et restaurez des sauvegardes de la base de données.</p>
+    </div>
+    <div class="action-bar">
+        <form class="inline-form" method="post" action="{{ url_for('database_backups_create') }}">
+            <button class="btn" type="submit">Créer une sauvegarde</button>
+        </form>
+        {% if db_info.exists %}
+        <a class="btn btn-light" href="{{ url_for('database_backups_current_download') }}">Télécharger la base actuelle</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="stats-grid three">
+    <div class="stat-card">
+        <span>Base actuelle</span>
+        <strong>{% if db_info.exists %}Disponible{% else %}Introuvable{% endif %}</strong>
+    </div>
+    <div class="stat-card">
+        <span>Taille</span>
+        <strong>{% if db_info.exists %}{{ file_size(db_info.size) }}{% else %}-{% endif %}</strong>
+    </div>
+    <div class="stat-card">
+        <span>Dernière modification</span>
+        <strong>{% if db_info.modified_at %}{{ db_info.modified_at.strftime('%d/%m/%Y %H:%M') }}{% else %}-{% endif %}</strong>
+    </div>
+</div>
+
+<section class="card">
+    <h2>Emplacement actuel</h2>
+    <p><code>{{ db_info.path }}</code></p>
+</section>
+
+<section class="card">
+    <div class="section-header">
+        <h2>Sauvegardes disponibles</h2>
+        <span class="muted">{{ backups|length }} fichier(s)</span>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Fichier</th>
+                <th>Date</th>
+                <th>Taille</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in backups %}
+            <tr>
+                <td><strong>{{ item.name }}</strong></td>
+                <td>{{ item.modified_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ file_size(item.size) }}</td>
+                <td>
+                    <a class="btn btn-light" href="{{ url_for('database_backups_download', backup_name=item.name) }}">Télécharger</a>
+                    <form class="inline-form" method="post" action="{{ url_for('database_backups_restore', backup_name=item.name) }}" onsubmit="return confirm('Restaurer cette sauvegarde ? Les données actuelles seront remplacées.');">
+                        <button class="btn btn-light" type="submit">Restaurer</button>
+                    </form>
+                    <form class="inline-form" method="post" action="{{ url_for('database_backups_delete', backup_name=item.name) }}" onsubmit="return confirm('Supprimer cette sauvegarde ?');">
+                        <button class="btn btn-light" type="submit">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Aucune sauvegarde disponible pour le moment.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

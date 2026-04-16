@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Rapport caisse journalier{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Rapport caisse journalier</h1>
+        <p class="muted">Suivi des encaissements du jour.</p>
+    </div>
+    <div class="action-bar">
+        <a class="btn btn-light" href="{{ url_for('cash_daily_report_pdf', selected_date=selected_date.isoformat()) }}">PDF</a>
+    </div>
+</div>
+<form class="toolbar" method="get">
+    <label>Date <input type="date" name="selected_date" value="{{ selected_date.isoformat() }}"></label>
+    <button class="btn" type="submit">Actualiser</button>
+</form>
+<div class="stats-grid three">
+    <div class="stat-card"><span>Date</span><strong>{{ selected_date.strftime('%d/%m/%Y') }}</strong></div>
+    <div class="stat-card"><span>Paiements</span><strong>{{ report.payments_count }}</strong></div>
+    <div class="stat-card"><span>Total encaissé</span><strong>{{ report.total_amount|money }}</strong></div>
+</div>
+<div class="split-grid">
+    <section class="card">
+        <h2>Répartition par type</h2>
+        <table class="table">
+            <thead><tr><th>Type</th><th>Montant</th></tr></thead>
+            <tbody>
+            {% for key, value in report.by_type.items() %}
+                <tr><td>{{ key }}</td><td>{{ value|money }}</td></tr>
+            {% else %}
+                <tr><td colspan="2">Aucun paiement ce jour.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <section class="card">
+        <h2>Répartition par groupe</h2>
+        <table class="table">
+            <thead><tr><th>Groupe</th><th>Paiements</th><th>Total</th></tr></thead>
+            <tbody>
+            {% for row in report.group_rows %}
+                <tr><td><span class="color-pill">{{ row.name }}</span></td><td>{{ row.count }}</td><td>{{ row.amount|money }}</td></tr>
+            {% else %}
+                <tr><td colspan="3">Aucun paiement ce jour.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+<section class="card">
+    <h2>Détail des encaissements</h2>
+    <table class="table">
+        <thead><tr><th>Date</th><th>Élève</th><th>Groupe</th><th>Type</th><th>Référence</th><th>Montant</th></tr></thead>
+        <tbody>
+        {% for payment in report.payments %}
+            <tr>
+                <td>{{ payment.payment_date.strftime('%d/%m/%Y') }}</td>
+                <td>{{ entity.student_link(payment.student, payment.student.student_code, 'compact') }}</td>
+                <td>{% if payment.group %}{{ entity.group_link(payment.group, payment.group.group_code, 'compact') }}{% else %}-{% endif %}</td>
+                <td>{{ payment.payment_type }}</td>
+                <td>{{ payment.reference_no or '-' }}</td>
+                <td>{{ payment.amount|money }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6">Aucun paiement enregistré.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

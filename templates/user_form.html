@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ "Modifier utilisateur" if user_item else "Nouvel utilisateur" }}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{{ "Modifier utilisateur" if user_item else "Nouvel utilisateur" }}</h1></div>
+<section class="card">
+    <form method="post" class="form-grid two-columns">
+        <label>Nom complet
+            <input type="text" name="full_name" value="{{ user_item.full_name if user_item else '' }}" required>
+        </label>
+        <label>Username
+            <input type="text" name="username" value="{{ user_item.username if user_item else '' }}" required>
+        </label>
+        <label>Email
+            <input type="email" name="email" value="{{ user_item.email if user_item else '' }}">
+        </label>
+        <label>Telephone
+            <input type="text" name="phone" value="{{ user_item.phone if user_item else '' }}">
+        </label>
+        <label>Role
+            <select name="role_id" required>
+                {% for item in roles %}
+                <option value="{{ item.id }}" {% if user_item and user_item.role_id == item.id %}selected{% endif %}>{{ item.label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Profil professeur (facultatif)
+            <select name="teacher_id">
+                <option value="">-- aucun --</option>
+                {% for item in teachers %}
+                <option value="{{ item.id }}" {% if (user_item and user_item.teacher_id == item.id) or (not user_item and selected_teacher_id == item.id) %}selected{% endif %}>{{ item.full_name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Mot de passe {% if user_item %}(laisser vide pour conserver){% endif %}
+            <input type="password" name="password">
+        </label>
+        <label>Actif
+            <select name="is_active">
+                <option value="1" {% if not user_item or user_item.is_active %}selected{% endif %}>Oui</option>
+                <option value="0" {% if user_item and not user_item.is_active %}selected{% endif %}>Non</option>
+            </select>
+        </label>
+        <div class="full-width muted">Lie chaque professeur à son compte pour qu il accède seulement à ses groupes et ses séances.</div>
+        <div class="full-width"><button class="btn" type="submit">Enregistrer</button></div>
+    </form>
+</section>
+{% endblock %}

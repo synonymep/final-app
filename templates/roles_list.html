@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Roles et permissions{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Roles et permissions</h1></div>
+<div class="three-col-grid">
+    {% for item in roles %}
+    <section class="card">
+        <h2>{{ item.label }}</h2>
+        <p class="muted">{{ item.description }}</p>
+        <ul class="simple-list">
+            {% for permission in item.permissions|sort(attribute='label') %}
+            <li>{{ permission.label }}</li>
+            {% else %}
+            <li>Aucune permission.</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

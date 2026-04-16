@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Attestations{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Attestations</h1></div>
+    <a class="btn" href="{{ url_for('certificate_create') }}">Generer une attestation</a>
+</div>
+<section class="card">
+    <table class="table">
+        <thead><tr><th>Numero</th><th>Etudiant</th><th>Groupe</th><th>Type</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.certificate_no }}</td>
+                <td>{{ entity.student_link(item.student, item.student.student_code, 'compact') }}</td>
+                <td>{{ entity.group_link(item.group, item.group.group_code, 'compact') }}</td>
+                <td>{{ item.certificate_type }}</td>
+                <td>{{ item.issue_date }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('certificate_print', certificate_id=item.id) }}">Imprimer</a>
+                    <a href="{{ url_for('certificate_pdf', certificate_id=item.id) }}">PDF</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">Aucune attestation.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

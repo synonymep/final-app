@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Paiements{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Paiements</h1>
+        <p class="muted">Vue moderne des encaissements, alertes du mois, echeances et recus.</p>
+    </div>
+    {% if can('payments.manage') %}<a class="btn" href="{{ url_for('payment_create') }}">Nouveau paiement</a>{% endif %}
+</div>
+
+<div class="payment-hero-grid">
+    <section class="card payment-hero payment-hero-primary">
+        <div class="payment-hero-head">
+            <span class="eyebrow">Mois suivi</span>
+            <span class="badge neutral">{{ '%02d'|format(month) }}/{{ year }}</span>
+        </div>
+        <h2>Pilotage des paiements du centre</h2>
+        <p class="muted">Suivi des mensualites, des recus et des echeances par etudiant et par groupe.</p>
+        <div class="payment-mini-stats">
+            <div>
+                <span>Enregistres</span>
+                <strong>{{ items|length }}</strong>
+            </div>
+            <div>
+                <span>Non payes</span>
+                <strong>{{ unpaid_count }}</strong>
+            </div>
+            <div>
+                <span>Partiels</span>
+                <strong>{{ partial_count }}</strong>
+            </div>
+        </div>
+    </section>
+    <section class="card payment-kpi danger-card">
+        <span class="stat-label">Non paye</span>
+        <strong class="stat-value">{{ unpaid_count }}</strong>
+        <p class="muted">Eleves avec mensualite non reglee pour la periode.</p>
+    </section>
+    <section class="card payment-kpi warning-card">
+        <span class="stat-label">Paiement partiel</span>
+        <strong class="stat-value">{{ partial_count }}</strong>
+        <p class="muted">Dossiers a completer avant la prochaine echeance.</p>
+    </section>
+</div>
+
+<section class="card payment-filters-card">
+    <div class="section-header compact-header">
+        <div>
+            <h2>Filtres</h2>
+            <p class="muted">Recherche par etudiant, groupe ou reference.</p>
+        </div>
+    </div>
+    <form class="toolbar payment-toolbar" method="get">
+        <div class="filter-field filter-search">
+            <label for="payment-search">Recherche</label>
+            <input id="payment-search" type="search" name="q" value="{{ q }}" placeholder="Etudiant, groupe ou reference">
+        </div>
+        <div class="filter-field">
+            <label for="payment-month">Mois</label>
+            <select id="payment-month" name="month">
+                {% for value, label in months %}
+                <option value="{{ value }}" {% if month == value %}selected{% endif %}>Mois {{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="payment-year">Annee</label>
+            <select id="payment-year" name="year">
+                {% for value in years %}
+                <option value="{{ value }}" {% if year == value %}selected{% endif %}>{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="payment-group">Groupe</label>
+            <select id="payment-group" name="group_id">
+                <option value="">Tous les groupes</option>
+                {% for group in groups_list %}
+                <option value="{{ group.id }}" {% if group_id == group.id %}selected{% endif %}>{{ group.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="payment-student">Etudiant</label>
+            <select id="payment-student" name="student_id">
+                <option value="">Tous les etudiants</option>
+                {% for student in students_list %}
+                <option value="{{ student.id }}" {% if student_id == student.id %}selected{% endif %}>{{ student.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="payment-type">Type</label>
+            <select id="payment-type" name="payment_type">
+                {% for value, label in payment_types %}
+                <option value="{{ value }}" {% if payment_type == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="payment-date-from">Du</label>
+            <input id="payment-date-from" type="date" name="date_from" value="{{ date_from.isoformat() if date_from else '' }}">
+        </div>
+        <div class="filter-field">
+            <label for="payment-date-to">Au</label>
+            <input id="payment-date-to" type="date" name="date_to" value="{{ date_to.isoformat() if date_to else '' }}">
+        </div>
+        <div class="filter-actions">
+            <button class="btn" type="submit">Filtrer</button>
+            <a class="btn btn-light" href="{{ url_for('payments') }}">Reinitialiser</a>
+        </div>
+    </form>
+</section>
+
+<div class="split-grid payment-split-grid">
+    <section class="card payment-panel">
+        <div class="section-header compact-header">
+            <div>
+                <h2>Alertes du mois</h2>
+                <p class="muted">Liste des eleves a relancer ou a regulariser.</p>
+            </div>
+            <span class="badge neutral">{{ due_rows|length }} dossier(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table modern-table payments-alert-table mobile-stack">
+                <thead>
+                    <tr>
+                        <th>Etudiant</th>
+                        <th>Groupe</th>
+                        <th>Mensualite</th>
+                        <th>Paye</th>
+                        <th>Reste</th>
+                        <th>Derniere date</th>
+                        <th>Etat</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in due_rows %}
+                    <tr class="{% if row.is_unpaid %}row-alert{% elif row.is_partial %}row-warning{% endif %}">
+                        <td data-label="Étudiant">
+                            {{ entity.student_link(row.student, row.student.phone or row.student.student_code, 'compact') }}
+                        </td>
+                        <td data-label="Groupe">
+                            {{ entity.group_link(row.group, (row.group.level.name if row.group.level else row.group.group_code), 'compact') }}
+                        </td>
+                        <td data-label="Mensualité"><strong>{{ row.due|money }}</strong></td>
+                        <td data-label="Payé">{{ row.paid|money }}</td>
+                        <td data-label="Reste">{{ row.remaining|money }}</td>
+                        <td data-label="Dernière date">{{ row.last_payment_date or '-' }}</td>
+                        <td data-label="État">
+                            {% if row.is_unpaid %}
+                                <span class="badge danger">Non paye</span>
+                            {% elif row.is_partial %}
+                                <span class="badge warning">Partiel</span>
+                            {% else %}
+                                <span class="badge success">Paye</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions nowrap mobile-stack-actions" data-label="Action">
+                            {% if can('payments.manage') %}<a href="{{ url_for('payment_create', student_id=row.student.id, group_id=row.group.id, enrollment_id=row.enrollment.id) }}">Ajouter</a>{% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8">Aucune alerte pour cette periode.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card payment-panel payment-summary-panel">
+        <div class="section-header compact-header">
+            <div>
+                <h2>Resume rapide</h2>
+                <p class="muted">Vision immediate des statuts a traiter.</p>
+            </div>
+        </div>
+        <div class="payment-status-stack">
+            <div class="status-line danger-soft">
+                <div>
+                    <strong>Non paye</strong>
+                    <span>Mensualite non reglee</span>
+                </div>
+                <b>{{ unpaid_count }}</b>
+            </div>
+            <div class="status-line warning-soft">
+                <div>
+                    <strong>Partiel</strong>
+                    <span>Paiement incomplet</span>
+                </div>
+                <b>{{ partial_count }}</b>
+            </div>
+            <div class="status-line success-soft">
+                <div>
+                    <strong>Enregistres</strong>
+                    <span>Paiements visibles dans le journal</span>
+                </div>
+                <b>{{ items|length }}</b>
+            </div>
+        </div>
+        <div class="payment-help-box">
+            <h3>Conseil</h3>
+            <p class="muted">Utilise le filtre du mois pour revoir les reglements, puis ouvre les recus PDF directement depuis le journal.</p>
+        </div>
+    </section>
+</div>
+
+<section class="card payment-panel">
+    <div class="section-header compact-header">
+        <div>
+            <h2>Journal des paiements</h2>
+            <p class="muted">Encaissements saisis avec acces direct au recu et au PDF.</p>
+        </div>
+        <span class="badge neutral">{{ items|length }} paiement(s)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table modern-table payments-ledger-table mobile-stack">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Periode payee</th>
+                    <th>Etudiant</th>
+                    <th>Groupe</th>
+                    <th>Montant</th>
+                    <th>Type</th>
+                    <th>Recu</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td data-label="Date">
+                        <div class="entity-cell">
+                            <strong>{{ item.payment_date }}</strong>
+                            <span>{{ item.reference_no or 'Sans reference' }}</span>
+                        </div>
+                    </td>
+                    <td data-label="Période payée">{{ item.payment_period_label }}</td>
+                    <td data-label="Étudiant">
+                        {{ entity.student_link(item.student, item.student.phone or item.student.student_code, 'compact') }}
+                    </td>
+                    <td data-label="Groupe">
+                        {{ entity.group_link(item.group, (item.group.level.name if item.group.level else item.group.group_code), 'compact') }}
+                    </td>
+                    <td data-label="Montant"><strong>{{ item.amount|money }}</strong></td>
+                    <td data-label="Type"><span class="badge neutral">{{ item.payment_type }}</span></td>
+                    <td class="actions nowrap mobile-stack-actions" data-label="Reçu">
+                        {% if item.receipt %}
+                            <a href="{{ url_for('payment_receipt', payment_id=item.id) }}">{{ item.receipt.receipt_no }}</a>
+                            <a href="{{ url_for('payment_receipt_pdf', payment_id=item.id) }}">PDF</a>
+                        {% else %}-{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">Aucun paiement enregistre pour cette periode.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

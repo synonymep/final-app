@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Séance{% endblock %}
+{% block content %}
+<div class="page-header modern-page-header">
+    <div>
+        <span class="eyebrow">SÉANCE</span>
+        <h1>{{ schedule.group.name }}</h1>
+        <p class="muted">Fiche détaillée de la séance avec présence, salle, professeur et liste des élèves.</p>
+    </div>
+    <div class="action-bar">
+        {% if can('schedules.view') %}<a class="btn btn-light" href="{{ url_for('schedules') }}">Retour planning</a>{% endif %}
+        <a class="btn btn-light" href="{{ url_for('dashboard', schedule_id=schedule.id) }}">Présence rapide tableau de bord</a>
+        <a class="btn" href="{{ url_for('group_students', group_id=schedule.group.id) }}">Ouvrir le groupe</a>
+    </div>
+</div>
+
+<section class="card relation-strip highlight-panel page-subnav">
+    <div class="relation-strip-head">
+        <span class="eyebrow">Navigation liee</span>
+        <strong>La séance garde son groupe, son professeur et ses élèves immédiatement accessibles.</strong>
+        <p class="muted">Pratique pour naviguer vite entre planning, groupe et fiche élève.</p>
+    </div>
+    <div class="entity-cluster">
+        {{ entity.group_link(schedule.group, schedule.group.group_code ~ ' · ' ~ (schedule.group.level.name if schedule.group.level else '-'), 'compact') }}
+        {{ entity.teacher_link(schedule.teacher, schedule.teacher.specialization or 'Professeur de la séance', 'compact') }}
+    </div>
+</section>
+
+<div class="split-grid">
+    <section class="card">
+        <h2>Informations de la séance</h2>
+        <div class="info-list schedule-detail-info">
+            <div><span>Groupe</span><a class="color-pill clickable-pill" style="{{ color_badge_style(schedule.group.display_color) }}" href="{{ url_for('group_detail', group_id=schedule.group.id) }}">{{ schedule.group.name }}</a></div>
+            <div><span>Professeur</span><a class="color-pill clickable-pill" style="{{ color_badge_style(schedule.teacher.color or schedule.group.display_color) }}" href="{{ url_for('teacher_detail', teacher_id=schedule.teacher.id) }}">{{ schedule.teacher.full_name }}</a></div>
+            <div><span>Salle</span><strong>{{ schedule.classroom.name }}</strong></div>
+            <div><span>Jour habituel</span><strong>{{ weekday_label(schedule.lesson_date.weekday()) }}</strong></div>
+            <div><span>Horaire</span><strong>{{ schedule.start_time.strftime('%H:%M') }} - {{ schedule.end_time.strftime('%H:%M') }}</strong></div>
+            <div><span>Date affichée</span><strong>{{ selected_date.strftime('%d/%m/%Y') }}</strong></div>
+        </div>
+    </section>
+    <section class="card">
+        <h2>Changer la date affichée</h2>
+        <form class="toolbar schedule-date-toolbar" method="get">
+            <input type="date" name="date" value="{{ selected_date.isoformat() }}">
+            <button class="btn" type="submit">Afficher</button>
+        </form>
+        <p class="muted">Utilise cette date pour revoir une séance passée ou préparer une prochaine séance sur le même créneau.</p>
+    </section>
+</div>
+
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>Élèves du groupe</h2>
+            <p class="muted strong-hint">Clique sur “Présent” ou “Absent”. La présence est enregistrée pour la date affichée ci-dessus.</p>
+        </div>
+        <span class="badge info">{{ enrollments|length }} élève(s)</span>
+    </div>
+    <div class="table-shell">
+        <table class="table modern-table compact-table schedule-detail-table mobile-stack">
+            <thead>
+                <tr>
+                    <th>Élève</th>
+                    <th>État</th>
+                    <th>Action rapide</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enrollment in enrollments %}
+                {% set marked = attendance_map.get(enrollment.student_id) %}
+                <tr>
+                    <td data-label="Élève">{{ entity.student_link(enrollment.student, enrollment.student.student_code, 'compact') }}</td>
+                    <td data-label="État">
+                        {% if marked %}
+                            <span class="badge {{ 'success' if marked.status == 'present' else 'danger' }} modern-badge">
+                                {{ 'Présent' if marked.status == 'present' else 'Absent' }}
+                            </span>
+                        {% else %}
+                            <span class="badge warning modern-badge">En attente</span>
+                        {% endif %}
+                    </td>
+                    <td class="mobile-stack-actions" data-label="Action rapide">
+                        <div class="inline-actions-wrap">
+                            <form method="post" action="{{ url_for('schedule_quick_attendance', schedule_id=schedule.id) }}" class="inline-form">
+                                <input type="hidden" name="attendance_date" value="{{ selected_date.isoformat() }}">
+                                <input type="hidden" name="student_id" value="{{ enrollment.student.id }}">
+                                <input type="hidden" name="status" value="present">
+                                <button class="link-btn success" type="submit">Présent</button>
+                            </form>
+                            <form method="post" action="{{ url_for('schedule_quick_attendance', schedule_id=schedule.id) }}" class="inline-form">
+                                <input type="hidden" name="attendance_date" value="{{ selected_date.isoformat() }}">
+                                <input type="hidden" name="student_id" value="{{ enrollment.student.id }}">
+                                <input type="hidden" name="status" value="absent">
+                                <button class="link-btn danger" type="submit">Absent</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3">Aucun élève dans ce groupe.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

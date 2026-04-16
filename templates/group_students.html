@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Eleves du groupe{% endblock %}
+{% block content %}
+<div class="page-header modern-page-header">
+    <div>
+        <span class="eyebrow">GROUPE</span>
+        <h1>Eleves du groupe : <span class="color-pill" style="{{ color_badge_style(group.display_color) }}">{{ group.name }}</span></h1>
+        <p class="muted">{{ group.group_code }} · {{ group.subject.name }} / {{ group.level.name }} · Salle : {{ group.classroom.name if group.classroom else '-' }}</p>
+    </div>
+    <div class="action-bar">
+        <a class="btn btn-light" href="{{ url_for('group_detail', group_id=group.id) }}">Details du groupe</a>
+        {% if can('students.manage') %}<a class="btn" href="{{ url_for('enrollment_create', group_id=group.id) }}">Ajouter un eleve</a>{% endif %}
+        <a class="btn btn-light" href="{{ url_for('group_students_pdf', group_id=group.id) }}">Imprimer la liste</a>
+    </div>
+</div>
+
+<section class="card relation-strip highlight-panel page-subnav">
+    <div class="relation-strip-head">
+        <span class="eyebrow">Navigation liee</span>
+        <strong>Acces rapide vers le groupe et le professeur.</strong>
+        <p class="muted">La navigation reste visible sans prendre trop de hauteur.</p>
+    </div>
+    <div class="entity-cluster">
+        {{ entity.group_link(group, group.group_code ~ ' · ' ~ group.subject.name ~ ' · ' ~ group.level.name, 'compact') }}
+        {{ entity.teacher_link(group.teacher, group.teacher.specialization or 'Professeur du groupe', 'compact') }}
+    </div>
+</section>
+
+<section class="card table-card" style="margin-bottom: 1rem;">
+    <div class="section-header-inline">
+        <div>
+            <h2>Feuille de presence imprimable</h2>
+            <p class="muted">Choisis une date puis imprime une feuille propre avec la liste des eleves du groupe.</p>
+        </div>
+        <form method="get" class="filters-inline" action="{{ url_for('group_students', group_id=group.id) }}">
+            <label for="presence-date">Date</label>
+            <input id="presence-date" type="date" name="date" value="{{ selected_date.isoformat() }}">
+            <button class="btn btn-light" type="submit">Afficher</button>
+            <a class="btn" href="{{ url_for('group_attendance_sheet', group_id=group.id, date=selected_date.isoformat()) }}">Feuille imprimable</a>
+            <a class="btn btn-light" href="{{ url_for('group_attendance_sheet_pdf', group_id=group.id, date=selected_date.isoformat()) }}">PDF</a>
+        </form>
+    </div>
+</section>
+
+<div class="stats-grid compact-grid group-hero-grid">
+    <section class="card stat-card stat-card-accent"><span class="stat-label">Eleves inscrits</span><span class="stat-value">{{ enrollments|length }}</span><small class="muted">Capacite {{ group.max_students }}</small></section>
+    <section class="card stat-card"><span class="stat-label">Places restantes</span><span class="stat-value">{{ group.max_students - (enrollments|length) }}</span><small class="muted">Disponibles dans ce groupe</small></section>
+    <section class="card stat-card"><span class="stat-label">Paiements groupe</span><span class="stat-value">{{ total_group_paid|money }}</span><small class="muted">Total encaisse</small></section>
+    <section class="card stat-card warning-card"><span class="stat-label">Reste total</span><span class="stat-value">{{ total_remaining|money }}</span><small class="muted">Montant encore du</small></section>
+    <section class="card stat-card danger-card"><span class="stat-label">Absences</span><span class="stat-value">{{ attendance_breakdown.absent or 0 }}</span><small class="muted">Sur les 50 derniers enregistrements</small></section>
+</div>
+
+<section class="card table-card">
+    <div class="section-header-inline">
+        <div>
+            <h2>Liste des eleves</h2>
+            <p class="muted">Vue complete des inscriptions, paiements et prochaines echeances.</p>
+        </div>
+    </div>
+    <div class="table-shell">
+        <table class="table modern-table mobile-stack">
+            <thead>
+                <tr>
+                    <th>Eleve</th>
+                    <th>Contact</th>
+                    <th>Inscription</th>
+                    <th>Prix final</th>
+                    <th>Paye</th>
+                    <th>Reste</th>
+                    <th>Prochaine date</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in enrollments %}
+                <tr>
+                    <td data-label="Élève">
+                        <div class="primary-cell">
+                            {{ entity.student_link(item.student, item.student.student_code, 'compact') }}
+                        </div>
+                    </td>
+                    <td data-label="Contact">
+                        <div class="stacked-cell">
+                            <span>{{ item.student.phone or '-' }}</span>
+                            <small class="muted">{{ item.student.email or 'Sans email' }}</small>
+                        </div>
+                    </td>
+                    <td data-label="Inscription">
+                        <div class="stacked-cell">
+                            <span>{{ item.enrollment_date }}</span>
+                            <small class="muted">{{ item.code if item.code else 'Inscription active' }}</small>
+                        </div>
+                    </td>
+                    <td data-label="Prix final"><strong>{{ item.final_price|money }}</strong></td>
+                    <td data-label="Payé"><span class="money-positive">{{ item.amount_paid|money }}</span></td>
+                    <td data-label="Reste"><span class="money-due">{{ item.remaining_balance|money }}</span></td>
+                    <td data-label="Prochaine date">
+                        {% if item.next_payment_date %}
+                            <div class="stacked-cell">
+                                <span>{{ item.next_payment_date.strftime("%d/%m/%Y") }}</span>
+                                <small class="muted">{% if item.group %}<a href="{{ url_for('group_detail', group_id=item.group.id) }}">{{ item.group.name }}</a>{% else %}-{% endif %}</small>
+                            </div>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td data-label="Statut"><span class="badge {{ item.payment_urgency_level }} modern-badge">{{ item.payment_urgency_label }}</span></td>
+                    <td class="actions actions-stack mobile-stack-actions" data-label="Actions">
+                        <a href="{{ url_for('student_detail', student_id=item.student.id) }}">Fiche</a>
+                        {% if can('students.manage') %}<a href="{{ url_for('enrollment_edit', enrollment_id=item.id) }}">Modifier inscription</a>{% endif %} {% if can('students.manage') %}<form class="inline-form" method="post" action="{{ url_for('enrollment_delete', enrollment_id=item.id) }}" onsubmit="return confirm('Supprimer définitivement cette inscription ?');"><button class="link-btn danger" type="submit">Supprimer inscription</button></form>{% endif %}
+                        {% if can('attendance.manage') %}<a href="{{ url_for('attendance_create', group_id=group.id, student_id=item.student.id) }}">Absence</a>{% endif %}
+                        {% if can('payments.manage') %}<a href="{{ url_for('payment_create', group_id=group.id, student_id=item.student.id) }}">Paiement</a>{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9">Aucun eleve inscrit dans ce groupe.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="split-grid group-students-split">
+    <section class="card table-card">
+        <div class="section-header-inline">
+            <div>
+                <h2>Absences et presences</h2>
+                <p class="muted">50 derniers enregistrements du groupe.</p>
+            </div>
+            <div class="action-bar compact-actions">
+                {% if can('attendance.manage') %}<a class="btn" href="{{ url_for('attendance_create', group_id=group.id) }}">Ajouter une absence</a>{% endif %}
+                {% if can('attendance.view') %}<a class="btn btn-light" href="{{ url_for('group_attendance_pdf', group_id=group.id) }}">Imprimer</a>{% endif %}
+            </div>
+        </div>
+
+        <div class="stats-grid compact-grid tiny-grid small-gap">
+            <section class="card stat-card mini-card"><span class="stat-label">Present</span><span class="stat-value">{{ attendance_breakdown.present or 0 }}</span></section>
+            <section class="card stat-card mini-card danger-card"><span class="stat-label">Absent</span><span class="stat-value">{{ attendance_breakdown.absent or 0 }}</span></section>
+            <section class="card stat-card mini-card warning-card"><span class="stat-label">Retard</span><span class="stat-value">{{ attendance_breakdown.late or 0 }}</span></section>
+            <section class="card stat-card mini-card"><span class="stat-label">Justifie</span><span class="stat-value">{{ attendance_breakdown.excused or 0 }}</span></section>
+        </div>
+
+        <div class="table-shell">
+            <table class="table modern-table compact-table mobile-stack">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Eleve</th>
+                        <th>Statut</th>
+                        <th>Justification</th>
+                        <th>Observation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in attendance_items %}
+                    <tr>
+                        <td data-label="Date">{{ item.attendance_date }}</td>
+                        <td data-label="Élève">{{ entity.student_link(item.student, item.student.student_code, 'compact') }}</td>
+                        <td data-label="Statut"><span class="badge {{ item.status }} modern-badge">{{ item.status }}</span></td>
+                        <td data-label="Justification">{{ item.justification or '-' }}</td>
+                        <td data-label="Observation">{{ item.observation or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5">Aucune absence ou presence enregistree pour ce groupe.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card table-card">
+        <div class="section-header-inline">
+            <div>
+                <h2>Paiements du groupe</h2>
+                <p class="muted">50 derniers paiements enregistres.</p>
+            </div>
+            <div class="action-bar compact-actions">
+                {% if can('payments.manage') %}<a class="btn" href="{{ url_for('payment_create', group_id=group.id) }}">Ajouter un paiement</a>{% endif %}
+                {% if can('payments.view') %}<a class="btn btn-light" href="{{ url_for('group_payments_pdf', group_id=group.id) }}">Imprimer</a>{% endif %}
+            </div>
+        </div>
+
+        <div class="table-shell">
+            <table class="table modern-table compact-table mobile-stack">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Eleve</th>
+                        <th>Montant</th>
+                        <th>Type</th>
+                        <th>Reference</th>
+                        <th>Recu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in payment_items %}
+                    <tr>
+                        <td data-label="Date">{{ item.payment_date }}</td>
+                        <td>{{ entity.student_link(item.student, item.student.student_code, 'compact') }}</td>
+                        <td data-label="Montant"><strong>{{ item.amount|money }}</strong></td>
+                        <td data-label="Type"><span class="badge info modern-badge">{{ item.payment_type }}</span></td>
+                        <td data-label="Référence">{{ item.reference_no or '-' }}</td>
+                        <td data-label="Reçu">{% if item.receipt and can('receipts.print') %}<a href="{{ url_for('payment_receipt', payment_id=item.id) }}">Voir recu</a>{% else %}-{% endif %}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6">Aucun paiement enregistre pour ce groupe.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

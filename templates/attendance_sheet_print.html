@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feuille de presence - {{ group.name }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #1f2937; margin: 24px; }
+        .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:16px; }
+        .toolbar form { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .btn { display:inline-block; padding:10px 14px; border-radius:8px; border:1px solid #cbd5e1; text-decoration:none; color:#111827; background:#fff; }
+        .btn.primary { background:#111827; color:#fff; border-color:#111827; }
+        .sheet { border:1px solid #dbe1ea; border-radius:16px; padding:24px; }
+        .header { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; border-bottom:2px solid #111827; padding-bottom:16px; margin-bottom:16px; }
+        .brand h1 { margin:0; font-size:28px; letter-spacing:1px; }
+        .brand p, .meta p { margin:4px 0; }
+        .meta { text-align:right; }
+        .schedule-box { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; margin:16px 0 20px; }
+        .schedule-item { border:1px solid #dbe1ea; border-radius:12px; padding:10px 12px; background:#f8fafc; }
+        .schedule-item span { display:block; font-size:12px; color:#64748b; text-transform:uppercase; margin-bottom:4px; }
+        table { width:100%; border-collapse:collapse; }
+        th, td { border:1px solid #cbd5e1; padding:10px; font-size:14px; }
+        th { background:#eef2f7; text-align:left; }
+        td.center, th.center { text-align:center; width:56px; }
+        .obs { min-width:160px; }
+        .small { font-size:12px; color:#64748b; }
+        .status-chip { display:inline-block; padding:3px 8px; border-radius:999px; background:#e2e8f0; font-size:12px; }
+        .footer { margin-top:18px; display:flex; justify-content:space-between; gap:16px; }
+        .signature { width:32%; border-top:1px solid #94a3b8; padding-top:8px; text-align:center; font-size:13px; }
+        @media print {
+            .toolbar { display:none; }
+            body { margin:0; }
+            .sheet { border:none; border-radius:0; padding:0; }
+            @page { size: A4 portrait; margin: 12mm; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <form method="get">
+            <label for="date">Date</label>
+            <input id="date" type="date" name="date" value="{{ selected_date.isoformat() }}">
+            <button class="btn" type="submit">Afficher</button>
+            <a class="btn" href="{{ url_for('group_attendance_sheet_pdf', group_id=group.id, date=selected_date.isoformat()) }}">PDF</a>
+            <button class="btn primary" type="button" onclick="window.print()">Imprimer</button>
+        </form>
+        <a class="btn" href="{{ url_for('group_students', group_id=group.id) }}">Retour au groupe</a>
+    </div>
+
+    <div class="sheet">
+        <div class="header">
+            <div class="brand">
+                <h1>SYNONYME PRIVE</h1>
+                <p>Centre de Formation des Langues et de la Communication</p>
+                <p>Immeuble Al Ahram, Avenue Hassan II, Settat, Maroc</p>
+                <p>Tel : 0600279850</p>
+            </div>
+            <div class="meta">
+                <p><strong>Feuille de presence</strong></p>
+                <p>{{ selected_date.strftime('%d/%m/%Y') }}</p>
+                <p class="small">Groupe {{ group.group_code }}</p>
+            </div>
+        </div>
+
+        {% set schedule = group.next_schedule %}
+        <div class="schedule-box">
+            <div class="schedule-item"><span>Groupe</span>{{ group.name }}</div>
+            <div class="schedule-item"><span>Matiere / Niveau</span>{{ group.subject.name }} / {{ group.level.name }}</div>
+            <div class="schedule-item"><span>Professeur</span>{{ group.teacher.full_name }}</div>
+            <div class="schedule-item"><span>Salle</span>{{ group.classroom.name if group.classroom else '-' }}</div>
+            <div class="schedule-item"><span>Jour</span>{% if schedule %}{{ weekday_labels[schedule.lesson_date.weekday()] }}{% else %}-{% endif %}</div>
+            <div class="schedule-item"><span>Horaire</span>{% if schedule %}{{ schedule.start_time.strftime('%H:%M') }} - {{ schedule.end_time.strftime('%H:%M') }}{% else %}-{% endif %}</div>
+            <div class="schedule-item"><span>Effectif</span>{{ enrollments|length }} eleves</div>
+            <div class="schedule-item"><span>Observations</span>Presence / Absence / Retard / Justifie</div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:50px;">#</th>
+                    <th>Eleve</th>
+                    <th>Téléphone</th>
+                    <th class="center">P</th>
+                    <th class="center">A</th>
+                    <th class="center">R</th>
+                    <th class="center">J</th>
+                    <th class="obs">Observation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enrollment in enrollments %}
+                {% set existing = existing_by_student.get(enrollment.student.id) %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>
+                        <strong>{{ enrollment.student.full_name }}</strong>
+                        {% if existing %}<br><span class="status-chip">Déjà saisi : {{ existing.status }}</span>{% endif %}
+                    </td>
+                    <td>{{ enrollment.student.phone or '-' }}</td>
+                    <td class="center">□</td>
+                    <td class="center">□</td>
+                    <td class="center">□</td>
+                    <td class="center">□</td>
+                    <td></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8">Aucun eleve inscrit dans ce groupe.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="footer">
+            <div class="signature">Signature professeur</div>
+            <div class="signature">Vérification secrétariat</div>
+            <div class="signature">Direction</div>
+        </div>
+    </div>
+</body>
+</html>

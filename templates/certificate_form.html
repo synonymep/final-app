@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle attestation{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Nouvelle attestation</h1></div>
+<section class="card">
+    <form method="post" class="form-grid two-columns">
+        <label>Etudiant
+            <select name="student_id" required>
+                {% for item in students %}
+                <option value="{{ item.id }}" {% if student_id == item.id %}selected{% endif %}>{{ item.full_name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Groupe
+            <select name="group_id" required>
+                {% for item in groups %}
+                <option value="{{ item.id }}">{{ item.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Type
+            <select name="certificate_type">
+                {% for option in ["attestation_inscription", "attestation_suivi", "attestation_fin"] %}
+                <option value="{{ option }}">{{ option }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Date emission
+            <input type="date" name="issue_date" value="{{ today.isoformat() }}">
+        </label>
+        <label class="full-width">Contenu (laisser vide pour modele automatique)
+            <textarea name="content" rows="6"></textarea>
+        </label>
+        <div class="full-width"><button class="btn" type="submit">Generer</button></div>
+    </form>
+</section>
+{% endblock %}

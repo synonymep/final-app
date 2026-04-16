@@ -1,0 +1,8 @@
+Premium final micro revision - 2026-04-07
+
+- Global search bar reduced and refined with visible integrated logo mark.
+- Sidebar logo image removed from category column; replaced with compact text badge.
+- Topbar controls reduced to avoid covering content.
+- Dashboard course cards tightened; group/professor info made more legible without oversized blocks.
+- Linked entity bands (group/student/teacher) reduced and compacted.
+- General spacing balanced for a more premium compact feel.

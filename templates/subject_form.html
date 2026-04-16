@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ "Modifier matiere" if subject else "Nouvelle matiere" }}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{{ "Modifier matiere" if subject else "Nouvelle matiere" }}</h1></div>
+<section class="card">
+    <form method="post" class="form-grid">
+        <label>Nom
+            <input type="text" name="name" value="{{ subject.name if subject else '' }}" required>
+        </label>
+        <label>Description
+            <textarea name="description" rows="4">{{ subject.description if subject else '' }}</textarea>
+        </label>
+        <label>Statut
+            <select name="status">
+                {% for option in ["active", "inactive"] %}
+                <option value="{{ option }}" {% if subject and subject.status == option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div><button class="btn" type="submit">Enregistrer</button></div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Attestation {{ certificate.certificate_no }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="print-page">
+    <div class="print-actions">
+        <button class="btn" onclick="window.print()">Imprimer</button>
+        <a class="btn btn-light" href="{{ url_for('certificate_pdf', certificate_id=certificate.id) }}">PDF</a>
+        <a class="btn btn-light" href="{{ url_for('certificates') }}">Retour</a>
+    </div>
+    <section class="print-card">
+        <div class="print-brand">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="{{ branding.app_name }}" class="print-logo">
+            <div>
+                <h1>{{ branding.app_name }}</h1>
+                <p>{{ branding.tagline }}</p>
+                <p>{{ branding.address }}</p>
+                <p>Tél : {{ branding.phone }}</p>
+            </div>
+        </div>
+        <div class="print-separator"></div>
+        <h2>Attestation</h2>
+        <p><strong>Numéro :</strong> {{ certificate.certificate_no }}</p>
+        <p><strong>Date :</strong> {{ certificate.issue_date }}</p>
+        <p><strong>Étudiant :</strong> {{ certificate.student.full_name }}</p>
+        <p><strong>Groupe :</strong> {{ certificate.group.name }}</p>
+        <div class="certificate-body">{{ certificate.content }}</div>
+        <div class="signature">Direction</div>
+    </section>
+</body>
+</html>

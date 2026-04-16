@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Etudiants{% endblock %}
+{% block content %}
+{% set ns = namespace(active=0, suspended=0, terminated=0, archived=0, due=0, paid=0) %}
+{% for item in students %}
+    {% if item.status == 'archived' %}
+        {% set ns.archived = ns.archived + 1 %}
+    {% elif item.status in ['suspended', 'inactive'] %}
+        {% set ns.suspended = ns.suspended + 1 %}
+    {% elif item.status in ['terminated', 'finished'] %}
+        {% set ns.terminated = ns.terminated + 1 %}
+    {% else %}
+        {% set ns.active = ns.active + 1 %}
+    {% endif %}
+    {% if item.next_payment_date %}
+        {% if item.next_payment_date < today %}
+            {% set ns.due = ns.due + 1 %}
+        {% else %}
+            {% set ns.paid = ns.paid + 1 %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+
+<div class="page-header page-header-modern">
+    <div>
+        <span class="eyebrow">Gestion des etudiants</span>
+        <h1>Etudiants</h1>
+        <p class="muted">Suivi rapide des inscriptions, groupes et echeances de paiement.</p>
+    </div>
+    <div class="action-bar compact-actions">
+        {% if can('students.manage') %}<a class="btn" href="{{ url_for('student_create') }}">Ajouter un etudiant</a>{% endif %}
+        <a class="btn btn-light" href="{{ url_for('students', status='active') }}">Vue active</a>
+    </div>
+</div>
+
+<div class="stats-grid students-stats-grid">
+    <section class="stat-card">
+        <span>Etudiants affiches</span>
+        <strong>{{ students|length }}</strong>
+    </section>
+    <section class="stat-card success-card">
+        <span>Actifs</span>
+        <strong>{{ ns.active }}</strong>
+    </section>
+    <section class="stat-card warning-card">
+        <span>Suspendus</span>
+        <strong>{{ ns.suspended }}</strong>
+    </section>
+    <section class="stat-card">
+        <span>Termines</span>
+        <strong>{{ ns.terminated }}</strong>
+    </section>
+    <section class="stat-card danger-card">
+        <span>Paiement en retard</span>
+        <strong>{{ ns.due }}</strong>
+    </section>
+</div>
+
+<section class="card payment-filters-card">
+    <div class="section-header compact-header">
+        <div>
+            <h2>Filtres avances</h2>
+            <p class="muted">Recherche par etudiant, groupe, niveau, statut et situation de paiement.</p>
+        </div>
+    </div>
+    <form class="toolbar payment-toolbar" method="get">
+        <div class="filter-field filter-search">
+            <label for="student-search">Recherche</label>
+            <input id="student-search" type="search" name="q" value="{{ q }}" placeholder="Nom, telephone, code ou parent">
+        </div>
+        <div class="filter-field">
+            <label for="student-status">Statut</label>
+            <select id="student-status" name="status">
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Actifs</option>
+                <option value="suspended" {% if status_filter == 'suspended' %}selected{% endif %}>Suspendus</option>
+                <option value="terminated" {% if status_filter == 'terminated' %}selected{% endif %}>Termines</option>
+                <option value="archived" {% if status_filter == 'archived' %}selected{% endif %}>Archives</option>
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Tous</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="student-group">Groupe</label>
+            <select id="student-group" name="group_id">
+                <option value="">Tous les groupes</option>
+                {% for group in groups_list %}
+                <option value="{{ group.id }}" {% if group_id == group.id %}selected{% endif %}>{{ group.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="student-level">Niveau</label>
+            <select id="student-level" name="level_id">
+                <option value="">Tous les niveaux</option>
+                {% for level in levels_list %}
+                <option value="{{ level.id }}" {% if level_id == level.id %}selected{% endif %}>{{ level.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="student-payment">Paiement</label>
+            <select id="student-payment" name="payment_filter">
+                <option value="all" {% if payment_filter == 'all' %}selected{% endif %}>Tous</option>
+                <option value="late" {% if payment_filter == 'late' %}selected{% endif %}>En retard</option>
+                <option value="upcoming" {% if payment_filter == 'upcoming' %}selected{% endif %}>Bientot a payer</option>
+                <option value="current" {% if payment_filter == 'current' %}selected{% endif %}>A jour</option>
+                <option value="none" {% if payment_filter == 'none' %}selected{% endif %}>Sans echeance</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn" type="submit">Filtrer</button>
+            <a class="btn btn-light" href="{{ url_for('students') }}">Reinitialiser</a>
+        </div>
+    </form>
+</section>
+
+<section class="card card-table-modern">
+    <div class="section-header section-header-sticky">
+        <div>
+            <h2>Liste des etudiants</h2>
+            <p class="muted">Le groupe actuel et la prochaine date de paiement sont visibles directement.</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="table table-modern mobile-stack">
+            <thead>
+                <tr>
+                    <th>Etudiant</th>
+                    <th>Telephone</th>
+                    <th>Groupe actuel</th>
+                    <th>Statut</th>
+                    <th>Total paye</th>
+                    <th>Prochaine date de paiement</th>
+                    <th class="ta-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in students %}
+                {% set color = 'success' %}
+                {% set payment_label = 'A jour' %}
+                {% if item.next_payment_date %}
+                    {% if item.next_payment_date < today %}
+                        {% set color = 'danger' %}
+                        {% set payment_label = 'En retard' %}
+                    {% elif (item.next_payment_date - today).days <= 7 %}
+                        {% set color = 'warning' %}
+                        {% set payment_label = 'Bientot a payer' %}
+                    {% endif %}
+                {% endif %}
+                <tr>
+                    <td data-label="Étudiant">
+                        <div class="student-cell">
+                            <div class="avatar-badge">{{ (item.full_name or '?')[:1] }}</div>
+                            <div>
+                                <a class="student-name table-main-link" href="{{ url_for('student_detail', student_id=item.id) }}">{{ item.full_name }}</a>
+                                <div class="student-meta">{{ item.student_code }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="Téléphone">
+                        <div>{{ item.phone or '-' }}</div>
+                        <div class="small muted">Parent : {{ item.parent_phone or '-' }}</div>
+                    </td>
+                    <td data-label="Groupe actuel">
+                        {% if item.active_enrollments %}<div class="mini-link-cluster">{% for enrollment in item.active_enrollments[:2] if enrollment.group %}{{ entity.group_link(enrollment.group, enrollment.group.group_code, 'compact') }}{% endfor %}{% if item.active_enrollments|length > 2 %}<span class="badge info">+{{ item.active_enrollments|length - 2 }}</span>{% endif %}</div>{% else %}<div class="student-group">-</div>{% endif %}
+                    </td>
+                    <td data-label="Statut">
+                        {% if item.status == 'archived' %}
+                            <span class="badge soft">Archive</span>
+                        {% elif item.status in ['suspended', 'inactive'] %}
+                            <span class="badge warning">Suspendu</span>
+                        {% elif item.status in ['terminated', 'finished'] %}
+                            <span class="badge danger">Termine</span>
+                        {% else %}
+                            <span class="badge success">Actif</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="Total payé">
+                        <strong>{{ item.total_paid|money }}</strong>
+                    </td>
+                    <td data-label="Prochaine date">
+                        {% if item.next_payment_date %}
+                            <div class="payment-date-box {{ color }}">
+                                <strong>{{ item.next_payment_date.strftime("%d/%m/%Y") }}</strong>
+                                <span>{{ payment_label }}</span>
+                            </div>
+                        {% else %}
+                            <span class="badge soft">Aucune echeance</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions ta-right mobile-stack-actions" data-label="Actions">
+                        <a class="btn btn-light btn-xs" href="{{ url_for('student_detail', student_id=item.id) }}">Voir</a>
+                        {% if can('students.manage') %}<a class="btn btn-light btn-xs" href="{{ url_for('student_edit', student_id=item.id) }}">Modifier</a>{% endif %}
+                        {% if item.status != 'archived' and can('payments.manage') %}<a class="btn btn-light btn-xs" href="{{ url_for('payment_create', student_id=item.id) }}">Paiement</a>{% endif %}
+                        {% if can('students.manage') %}
+                            {% if item.status == 'archived' %}
+                            <form class="inline-form" method="post" action="{{ url_for('student_restore', student_id=item.id) }}"><button class="link-btn" type="submit">Restaurer</button></form>
+                            {% else %}
+                            <form class="inline-form" method="post" action="{{ url_for('student_archive', student_id=item.id) }}" onsubmit="return confirm('Archiver cet etudiant ?');"><button class="link-btn danger" type="submit">Archiver</button></form> <form class="inline-form" method="post" action="{{ url_for('student_delete', student_id=item.id) }}" onsubmit="return confirm('Supprimer définitivement cet etudiant ?');"><button class="link-btn" type="submit">Supprimer définitivement</button></form>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">Aucun etudiant.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}WhatsApp / SMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Rappels WhatsApp / SMS</h1>
+        <p class="muted">Rappels de paiement, absences et journal des notifications.</p>
+    </div>
+</div>
+
+<section class="card info-card">
+    <p><strong>WhatsApp :</strong> {{ provider_hints.whatsapp }}</p>
+    <p><strong>SMS :</strong> {{ provider_hints.sms }}</p>
+    <p class="muted">Sans configuration fournisseur, le systeme genere un lien d apercu (wa.me ou sms:) et conserve une trace dans l historique.</p>
+    {% if preview_url %}
+        <p><a class="btn" href="{{ preview_url }}" target="_blank" rel="noopener">{{ preview_label or 'Ouvrir l apercu' }}</a></p>
+    {% endif %}
+</section>
+
+{% if unpaid_items %}
+<section class="card">
+    <div class="section-header">
+        <h2>Rappels de paiement</h2>
+        <span class="muted">{{ unpaid_items|length }} element(s)</span>
+    </div>
+    <table class="table">
+        <thead><tr><th>Etudiant</th><th>Groupe</th><th>Telephone</th><th>Reste</th><th></th></tr></thead>
+        <tbody>
+            {% for item in unpaid_items %}
+            <tr>
+                <td>{{ entity.student_link(item.student, item.student.student_code, 'compact') }}</td>
+                <td>{{ entity.group_link(item.group, item.group.group_code, 'compact') }}</td>
+                <td>{{ item.student.parent_phone or item.student.phone or '-' }}</td>
+                <td>{{ item.remaining_balance|money }}</td>
+                <td class="actions">
+                    <form class="inline-form" method="post" action="{{ url_for('notification_send') }}">
+                        <input type="hidden" name="kind" value="payment_reminder">
+                        <input type="hidden" name="channel" value="whatsapp">
+                        <input type="hidden" name="enrollment_id" value="{{ item.id }}">
+                        <button class="btn btn-light" type="submit">WhatsApp</button>
+                    </form>
+                    <form class="inline-form" method="post" action="{{ url_for('notification_send') }}">
+                        <input type="hidden" name="kind" value="payment_reminder">
+                        <input type="hidden" name="channel" value="sms">
+                        <input type="hidden" name="enrollment_id" value="{{ item.id }}">
+                        <button class="btn btn-light" type="submit">SMS</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+
+<section class="card">
+    <div class="section-header">
+        <h2>Absences recentes</h2>
+        <span class="muted">{{ absence_items|length }} element(s)</span>
+    </div>
+    <table class="table">
+        <thead><tr><th>Date</th><th>Etudiant</th><th>Groupe</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+            {% for item in absence_items %}
+            <tr>
+                <td>{{ item.attendance_date }}</td>
+                <td>{{ entity.student_link(item.student, item.student.student_code, 'compact') }}</td>
+                <td>{{ entity.group_link(item.group, item.group.group_code, 'compact') }}</td>
+                <td>{{ item.status }}</td>
+                <td class="actions">
+                    <form class="inline-form" method="post" action="{{ url_for('notification_send') }}">
+                        <input type="hidden" name="kind" value="absence_notice">
+                        <input type="hidden" name="channel" value="whatsapp">
+                        <input type="hidden" name="attendance_id" value="{{ item.id }}">
+                        <button class="btn btn-light" type="submit">WhatsApp</button>
+                    </form>
+                    <form class="inline-form" method="post" action="{{ url_for('notification_send') }}">
+                        <input type="hidden" name="kind" value="absence_notice">
+                        <input type="hidden" name="channel" value="sms">
+                        <input type="hidden" name="attendance_id" value="{{ item.id }}">
+                        <button class="btn btn-light" type="submit">SMS</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">Aucune absence recente.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="card">
+    <div class="section-header">
+        <h2>Historique des notifications</h2>
+        <span class="muted">{{ history_items|length }} dernier(s) envoi(s)</span>
+    </div>
+    <table class="table small-table">
+        <thead><tr><th>Date</th><th>Canal</th><th>Destinataire</th><th>Statut</th><th>Message</th></tr></thead>
+        <tbody>
+            {% for item in history_items %}
+            <tr>
+                <td>{{ item.created_at.strftime('%d/%m %H:%M') }}</td>
+                <td>{{ item.channel }}</td>
+                <td>{{ item.recipient_name }}<br><span class="muted">{{ item.recipient_phone }}</span></td>
+                <td><span class="badge info">{{ item.status }}</span></td>
+                <td class="message-cell">{{ item.message }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">Aucune notification enregistree.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

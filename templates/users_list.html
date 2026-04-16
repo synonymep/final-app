@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Utilisateurs{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Utilisateurs</h1></div>
+    <a class="btn" href="{{ url_for('user_create') }}">Ajouter un utilisateur</a>
+</div>
+<form class="toolbar" method="get">
+    <select name="status">
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Actifs</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactifs</option>
+        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Tous</option>
+    </select>
+    <button class="btn" type="submit">Filtrer</button>
+</form>
+<section class="card">
+    <table class="table">
+        <thead><tr><th>Nom</th><th>Username</th><th>Role</th><th>Profil prof</th><th>Telephone</th><th>Actif</th><th></th></tr></thead>
+        <tbody>
+            {% for item in users %}
+            <tr>
+                <td>{{ item.full_name }}</td>
+                <td>{{ item.username }}</td>
+                <td>{{ item.role.label }}</td>
+                <td>{{ item.teacher_profile.full_name if item.teacher_profile else '-' }}</td>
+                <td>{{ item.phone or '-' }}</td>
+                <td>{% if item.is_active %}<span class="badge success">Oui</span>{% else %}<span class="badge warning">Non</span>{% endif %}</td>
+                <td class="actions">
+                    <a href="{{ url_for('user_edit', user_id=item.id) }}">Modifier</a>
+                    {% if item.is_active %}
+                    <form class="inline-form" method="post" action="{{ url_for('user_deactivate', user_id=item.id) }}" onsubmit="return confirm('Desactiver cet utilisateur ?');"><button class="link-btn danger" type="submit">Desactiver</button></form>
+                    {% else %}
+                    <form class="inline-form" method="post" action="{{ url_for('user_activate', user_id=item.id) }}"><button class="link-btn" type="submit">Reactiver</button></form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">Aucun utilisateur.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

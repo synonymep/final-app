@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ "Modifier étudiant" if student else "Nouvel étudiant" }}{% endblock %}
+{% block content %}
+<div class="page-header modern-page-header">
+    <div>
+        <span class="eyebrow">Inscription</span>
+        <h1>{{ "Modifier étudiant" if student else "Nouvel étudiant" }}</h1>
+        <p class="muted">Enregistre l’étudiant, son contact, son groupe de départ et son statut administratif.</p>
+    </div>
+    <div class="action-bar compact-actions">
+        <a class="btn btn-light" href="{{ url_for('students') }}">Retour aux étudiants</a>
+    </div>
+</div>
+
+<div class="form-page-grid">
+    <section class="card form-main-card">
+        <form method="post" class="form-grid two-columns">
+            <label>Nom complet
+                <input type="text" name="full_name" value="{{ student.full_name if student else '' }}" required>
+            </label>
+            <label>Téléphone
+                <input type="text" name="phone" value="{{ student.phone if student else '' }}">
+            </label>
+            <label>Téléphone parent
+                <input type="text" name="parent_phone" value="{{ student.parent_phone if student else '' }}">
+            </label>
+            <label>Email
+                <input type="email" name="email" value="{{ student.email if student else '' }}">
+            </label>
+            <label>Adresse
+                <input type="text" name="address" value="{{ student.address if student else '' }}">
+            </label>
+            <label>Date inscription
+                <input type="date" name="registration_date" value="{{ student.registration_date.isoformat() if student and student.registration_date else today.isoformat() }}">
+            </label>
+            <label>Groupe de départ
+                <select name="group_id">
+                    <option value="">Sans groupe</option>
+                    {% for item in groups or [] %}
+                    <option value="{{ item.id }}" {% if selected_group_id == item.id %}selected{% endif %}>{{ item.name }}{% if item.level %} - {{ item.level.name }}{% endif %}{% if item.subject %} - {{ item.subject.name }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Statut
+                <select name="status">
+                    <option value="active" {% if not student or student.status == 'active' %}selected{% endif %}>Actif</option>
+                    <option value="suspended" {% if student and student.status in ['suspended', 'inactive'] %}selected{% endif %}>Suspendu</option>
+                    <option value="terminated" {% if student and student.status in ['terminated', 'finished'] %}selected{% endif %}>Terminé</option>
+                    <option value="archived" {% if student and student.status == 'archived' %}selected{% endif %}>Archivé</option>
+                </select>
+            </label>
+            <label class="full-width">Observation
+                <textarea name="note" rows="4">{{ student.note if student else '' }}</textarea>
+            </label>
+            <div class="full-width form-footer-actions">
+                <button class="btn" type="submit">Enregistrer l’étudiant</button>
+                <a class="btn btn-light" href="{{ url_for('students') }}">Annuler</a>
+            </div>
+        </form>
+    </section>
+    <aside class="card form-side-card">
+        <h2>Conseils</h2>
+        <ul class="payment-checklist">
+            <li>Tu peux choisir un groupe dès l’inscription, ou laisser l’étudiant sans groupe puis l’inscrire plus tard.</li>
+            <li>Le numéro du parent reste utile pour les rappels d’absence ou de paiement.</li>
+            <li>Le statut “archivé” masque l’étudiant sans supprimer son historique.</li>
+        </ul>
+    </aside>
+</div>
+{% endblock %}

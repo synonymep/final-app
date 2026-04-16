@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Connexion - {{ branding.app_name }}{% endblock %}
+{% block content %}
+<section class="card auth-card auth-shell ultra-auth-shell synonyme-auth-shell">
+    <div class="auth-showcase">
+        <div class="auth-copy synonyme-auth-copy">
+            <div class="brand-identity-card">
+                <div class="brand-identity-logo">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="{{ branding.app_name }}" class="brand-full-logo">
+                </div>
+                <div class="brand-tags">
+                    <span>Langues</span>
+                    <span>Communication</span>
+                    <span>Expérience luxe</span>
+                </div>
+            </div>
+
+            <span class="eyebrow">Branding personnalisé</span>
+            <h1>{{ branding.app_name }}, version luxe finale</h1>
+            <p class="muted auth-lead">Une interface signée {{ branding.app_name }} avec les couleurs du logo, une hiérarchie plus claire et une sensation plus proche d’un vrai logiciel professionnel.</p>
+
+            <div class="auth-feature-grid">
+                <div class="auth-feature-card">
+                    <strong>Pilotage instantané</strong>
+                    <span>Tableau de bord clair, navigation rapide et suivi du jour sans confusion.</span>
+                </div>
+                <div class="auth-feature-card">
+                    <strong>Image de marque intégrée</strong>
+                    <span>Logo, palette bleu/vert et éléments premium visibles dans les écrans clés.</span>
+                </div>
+                <div class="auth-feature-card">
+                    <strong>Navigation liée</strong>
+                    <span>Étudiant, groupe, professeur et séance restent accessibles partout en un clic.</span>
+                </div>
+            </div>
+
+            <div class="auth-preview-grid">
+                <div class="auth-preview-card auth-preview-card-primary">
+                    <span class="auth-preview-label">Synonyme Privé</span>
+                    <strong>Dashboard luxe</strong>
+                    <small>Vue du jour, alertes, caisse et présences rapides.</small>
+                </div>
+                <div class="auth-preview-card">
+                    <span class="auth-preview-label">Navigation</span>
+                    <strong>Étudiant ↔ Groupe ↔ Prof</strong>
+                    <small>Retour direct vers les fiches liées depuis plusieurs écrans.</small>
+                </div>
+                <div class="auth-preview-card">
+                    <span class="auth-preview-label">Confort</span>
+                    <strong>Mode sombre + recherche rapide</strong>
+                    <small>Ctrl / ⌘ + K pour retrouver un étudiant, un groupe ou un reçu.</small>
+                </div>
+            </div>
+
+            <div class="auth-contact-block muted">
+                <strong>{{ branding.tagline }}</strong><br>
+                {{ branding.address }}<br>
+                Tél : {{ branding.phone }}
+            </div>
+        </div>
+
+        <div class="auth-panel synonyme-auth-panel">
+            <div class="auth-panel-head">
+                <div class="auth-panel-brand">
+                    <span class="brand-mini-badge brand-mini-badge-solid">Portail {{ branding.app_name }}</span>
+                    <img src="{{ url_for('static', filename='logo-mark.png') }}" alt="{{ branding.app_name }}" class="auth-panel-mark">
+                </div>
+                <span class="eyebrow">Connexion sécurisée</span>
+                <h2>Accéder au logiciel</h2>
+                <p class="muted">Ouvre l’espace d’administration du centre avec une identité visuelle plus haut de gamme, plus rassurante et mieux hiérarchisée.</p>
+            </div>
+            <form method="post" class="form-grid">
+                <label>Nom d'utilisateur ou e-mail
+                    <input type="text" name="username" placeholder="Ex. admin" required>
+                </label>
+                <label>Mot de passe
+                    <input type="password" name="password" placeholder="Votre mot de passe" required>
+                </label>
+                <button class="btn btn-block" type="submit">Se connecter</button>
+            </form>
+
+            <div class="auth-trust-list">
+                <div>
+                    <strong>Plus propre à utiliser</strong>
+                    <span>Hiérarchie visuelle plus claire pour gagner du temps.</span>
+                </div>
+                <div>
+                    <strong>Prêt pour l’équipe</strong>
+                    <span>Direction, secrétariat et professeurs naviguent plus facilement.</span>
+                </div>
+            </div>
+
+            <div class="auth-accounts">
+                <div class="auth-accounts-head">
+                    <h3>Comptes de démonstration</h3>
+                    <span class="badge info">Test rapide</span>
+                </div>
+                <div class="credentials modern-credentials">
+                    <p><span>Direction</span><code>admin / admin123</code></p>
+                    <p><span>Secrétariat</span><code>secretariat / secret123</code></p>
+                    <p><span>Professeur</span><code>prof / prof123</code></p>
+                </div>
+                <p class="muted small">Conseil : remplace ces identifiants avant la mise en ligne définitive.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

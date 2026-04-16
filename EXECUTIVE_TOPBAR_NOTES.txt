@@ -1,0 +1,8 @@
+Synonyme Prive - Executive Topbar
+================================
+
+- Bande de recherche globale reduite et simplifiee pour un rendu plus executive.
+- Suppression du double branding sur desktop : le logo principal reste dans la sidebar.
+- Le topbar garde un logo compact uniquement sur mobile/tablette quand la sidebar est repliee.
+- Actions de droite compactees (date, theme, session, boutons) pour une lecture plus propre.
+- Placeholder de recherche raccourci a "Recherche globale" pour un rendu plus professionnel.

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ "Modifier niveau" if level else "Nouveau niveau" }}{% endblock %}
+{% block content %}
+<div class="page-header modern-page-header">
+    <div>
+        <span class="eyebrow">CONFIGURATION</span>
+        <h1>{{ "Modifier niveau" if level else "Nouveau niveau" }}</h1>
+        <p class="muted">Le niveau reste géré de manière simple et indépendante pour éviter les répétitions inutiles avec la matière.</p>
+    </div>
+</div>
+<section class="card">
+    {% if not subjects %}<div class="badge warning" style="margin-bottom: 12px;">Ajoute d abord une matière pour initialiser la base avant de créer des niveaux.</div>{% endif %}
+    <form method="post" class="form-grid two-columns">
+        <label>Nom du niveau
+            <input type="text" name="name" value="{{ level.name if level else '' }}" required>
+        </label>
+        <label>Ordre
+            <input type="number" name="order_no" value="{{ level.order_no if level else 1 }}">
+        </label>
+        <label>Statut
+            <select name="status">
+                {% for option in ["active", "inactive"] %}
+                <option value="{{ option }}" {% if level and level.status == option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="full-width">Description
+            <textarea name="description" rows="4">{{ level.description if level else '' }}</textarea>
+        </label>
+        <div class="full-width"><button class="btn" type="submit" {% if not subjects %}disabled{% endif %}>Enregistrer</button></div>
+    </form>
+</section>
+{% endblock %}

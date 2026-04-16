@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Statistiques avancees{% endblock %}
+{% block content %}
+<div class="page-header modern-page-header">
+    <div>
+        <span class="eyebrow">Pilotage premium</span>
+        <h1>Statistiques avancées</h1>
+        <p class="muted">Lecture plus claire de la performance du centre : revenus, assiduité, groupes, professeurs et occupation des salles.</p>
+    </div>
+    <div class="action-bar compact-actions">
+        <a class="btn btn-light" href="{{ url_for('dashboard') }}">Tableau de bord</a>
+        <a class="btn" href="{{ url_for('statistics_report_pdf', start_date=stats.start_date.isoformat(), end_date=stats.end_date.isoformat()) }}">Exporter PDF</a>
+    </div>
+</div>
+
+<section class="card highlight-panel stats-hero-panel">
+    <div class="stats-hero-grid">
+        <div class="stats-hero-copy">
+            <span class="eyebrow inverse">Période analysée</span>
+            <h2>{{ stats.start_date.strftime('%d/%m/%Y') }} → {{ stats.end_date.strftime('%d/%m/%Y') }}</h2>
+            <p>Le tableau ci-dessous met en avant les indicateurs les plus utiles pour la direction : chiffre d'affaires, suivi d'assiduité, groupes les plus performants et professeurs les plus sollicités.</p>
+            <div class="tag-list stats-hero-tags">
+                <span class="badge info">{{ stats.students_count }} étudiants suivis</span>
+                <span class="badge success">{{ stats.groups_count }} groupes actifs</span>
+                <span class="badge neutral">{{ stats.lessons_count }} séances</span>
+                <span class="badge warning">{{ stats.attendance_rate|round(1) }}% de présence</span>
+            </div>
+        </div>
+        <div class="stats-hero-kpis">
+            <article class="mini-kpi premium-kpi">
+                <span>Chiffre d'affaires</span>
+                <strong>{{ stats.revenue_total|money }}</strong>
+                <small>{{ stats.payments_count }} paiement(s) sur la période</small>
+            </article>
+            <article class="mini-kpi premium-kpi">
+                <span>Panier moyen</span>
+                <strong>{{ stats.average_payment|money }}</strong>
+                <small>Moyenne par transaction enregistrée</small>
+            </article>
+            <article class="mini-kpi premium-kpi danger-soft">
+                <span>Reste à encaisser</span>
+                <strong>{{ stats.pending_balance|money }}</strong>
+                <small>Montant encore ouvert sur les inscriptions</small>
+            </article>
+            <article class="mini-kpi premium-kpi success-soft">
+                <span>Assiduité suivie</span>
+                <strong>{{ stats.attendance_total }}</strong>
+                <small>Présence, absences, retards et justifications</small>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="card filter-panel">
+    <form class="toolbar payment-toolbar" method="get">
+        <div class="filter-field">
+            <label for="stats-start">Début</label>
+            <input id="stats-start" type="date" name="start_date" value="{{ stats.start_date.isoformat() }}">
+        </div>
+        <div class="filter-field">
+            <label for="stats-end">Fin</label>
+            <input id="stats-end" type="date" name="end_date" value="{{ stats.end_date.isoformat() }}">
+        </div>
+        <div class="filter-actions">
+            <button class="btn" type="submit">Actualiser</button>
+            <a class="btn btn-light" href="{{ url_for('statistics_report') }}">Réinitialiser</a>
+        </div>
+    </form>
+</section>
+
+<div class="premium-stats-grid">
+    <section class="card premium-panel">
+        <div class="section-header-inline">
+            <div>
+                <h2>Répartition des paiements</h2>
+                <p class="muted">Visualise rapidement quels moyens d'encaissement dominent.</p>
+            </div>
+        </div>
+        <div class="bars">
+            {% set payment_total = stats.payment_types.values()|sum or 0 %}
+            {% for key, value in stats.payment_types.items() %}
+                <div class="bar-row premium-bar-row">
+                    <div class="bar-label">{{ key|replace('_', ' ')|title }}</div>
+                    <div class="bar-track"><div class="bar-fill" style="width: {{ (value * 100 / (payment_total or 1))|round(1) }}%;"></div></div>
+                    <strong>{{ value|money }}</strong>
+                </div>
+            {% else %}
+                <p class="muted">Aucun paiement enregistré sur cette période.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card premium-panel">
+        <div class="section-header-inline">
+            <div>
+                <h2>Assiduité</h2>
+                <p class="muted">Répartition des statuts de présence.</p>
+            </div>
+            <span class="badge info">{{ stats.attendance_total }} pointage(s)</span>
+        </div>
+        <div class="bars">
+            {% for key, value in stats.attendance_breakdown.items() %}
+                <div class="bar-row premium-bar-row">
+                    <div class="bar-label">{{ {'present':'Présent','absent':'Absent','late':'Retard','excused':'Justifié'}.get(key, key) }}</div>
+                    <div class="bar-track"><div class="bar-fill" style="width: {{ (value * 100 / (stats.attendance_total or 1))|round(1) }}%;"></div></div>
+                    <strong>{{ value }}</strong>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card premium-panel premium-panel-wide">
+        <div class="section-header">
+            <div>
+                <h2>Top groupes</h2>
+                <p class="muted">Les groupes les plus actifs et les plus rentables sur la période.</p>
+            </div>
+            <a href="{{ url_for('groups') }}">Ouvrir les groupes</a>
+        </div>
+        <div class="premium-rank-grid">
+            {% for item in stats.top_groups %}
+                <article class="rank-card" style="--rank-color: {{ item.display_color or '#2563eb' }};">
+                    <div class="rank-card-head">
+                        <a class="rank-title" href="{{ url_for('group_detail', group_id=item.id) }}">{{ item.name }}</a>
+                        <span class="badge info">{{ item.students }} élève(s)</span>
+                    </div>
+                    <p class="muted">{{ item.code }} · {{ item.subject_name }} · {{ item.level_name }}</p>
+                    <div class="rank-card-meta">
+                        <div>
+                            <span>Professeur</span>
+                            {% if item.teacher_id %}
+                                <a href="{{ url_for('teacher_detail', teacher_id=item.teacher_id) }}">{{ item.teacher_name }}</a>
+                            {% else %}
+                                <strong>{{ item.teacher_name }}</strong>
+                            {% endif %}
+                        </div>
+                        <div><span>CA</span><strong>{{ item.revenue|money }}</strong></div>
+                        <div><span>Reste</span><strong>{{ item.remaining|money }}</strong></div>
+                        <div><span>Remplissage</span><strong>{{ item.fill_rate }}%</strong></div>
+                    </div>
+                </article>
+            {% else %}
+                <p class="muted">Aucun groupe à afficher sur cette période.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card premium-panel">
+        <div class="section-header">
+            <div>
+                <h2>Professeurs clés</h2>
+                <p class="muted">Volume de groupes, d'élèves et revenu associé.</p>
+            </div>
+            <a href="{{ url_for('teachers') }}">Voir les professeurs</a>
+        </div>
+        <div class="teacher-insight-list">
+            {% for item in stats.top_teachers %}
+                <a class="teacher-insight-item" href="{{ url_for('teacher_detail', teacher_id=item.id) }}" style="--teacher-color: {{ item.color }};">
+                    <strong>{{ item.full_name }}</strong>
+                    <span>{{ item.groups }} groupe(s) · {{ item.students }} élève(s)</span>
+                    <small>{{ item.revenue|money }}</small>
+                </a>
+            {% else %}
+                <p class="muted">Aucun professeur actif sur cette sélection.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card premium-panel">
+        <div class="section-header-inline">
+            <div>
+                <h2>Occupation des salles</h2>
+                <p class="muted">Nombre de séances programmées par salle.</p>
+            </div>
+        </div>
+        <div class="bars">
+            {% set room_max = (stats.classroom_rows | map(attribute=1) | list | max) if stats.classroom_rows else 0 %}
+            {% for name, count in stats.classroom_rows %}
+                <div class="bar-row premium-bar-row">
+                    <div class="bar-label">{{ name }}</div>
+                    <div class="bar-track"><div class="bar-fill" style="width: {{ (count * 100 / (room_max or 1))|round(1) }}%;"></div></div>
+                    <strong>{{ count }}</strong>
+                </div>
+            {% else %}
+                <p class="muted">Aucune occupation sur la période.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<section class="card premium-panel">
+    <div class="section-header">
+        <div>
+            <h2>Tendance mensuelle du chiffre d'affaires</h2>
+            <p class="muted">Vue glissante sur les 6 derniers mois.</p>
+        </div>
+        <span class="badge neutral">Historique synthétique</span>
+    </div>
+    <div class="bars vertical premium-month-chart">
+        {% set max_value = (stats.monthly_revenue | map(attribute='value') | list | max) if stats.monthly_revenue else 0 %}
+        {% for row in stats.monthly_revenue %}
+        <div class="month-card premium-month-card">
+            <div class="month-value">{{ row.value|money }}</div>
+            <div class="month-track"><div class="month-fill" style="height: {{ (row.value * 100 / (max_value or 1))|round(1) }}%;"></div></div>
+            <div class="month-label">{{ row.label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

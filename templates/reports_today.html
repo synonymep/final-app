@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Rapport du jour</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="print-page">
+    <div class="print-actions">
+        <button class="btn" onclick="window.print()">Imprimer</button>
+        <a class="btn btn-light" href="{{ url_for('today_report_pdf', date=selected_date.isoformat()) }}">PDF</a>
+        <a class="btn btn-light" href="{{ url_for('dashboard') }}">Retour</a>
+    </div>
+    <section class="print-card">
+        <div class="section-header">
+            <div>
+                <h1>Rapport du jour</h1>
+                <p><strong>Date :</strong> {{ selected_date.strftime('%d/%m/%Y') }}</p>
+            </div>
+            <span class="badge neutral">Synthèse opérationnelle</span>
+        </div>
+        <h2>Salles occupées</h2>
+        <p>
+            {% for room in occupied_rooms %}
+                <span class="tag">{{ room }}</span>
+            {% else %}
+                Aucune salle occupée.
+            {% endfor %}
+        </p>
+        <h2>Cours du jour</h2>
+        <table class="table">
+            <thead><tr><th>Horaire</th><th>Groupe</th><th>Professeur</th><th>Salle</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.start_time.strftime('%H:%M') }} - {{ item.end_time.strftime('%H:%M') }}</td>
+                    <td><a href="{{ url_for('group_detail', group_id=item.group.id) }}">{{ item.group.name }}</a></td>
+                    <td><a href="{{ url_for('teacher_detail', teacher_id=item.teacher.id) }}">{{ item.teacher.full_name }}</a></td>
+                    <td>{{ item.classroom.name }}</td>
+                    <td><a href="{{ url_for('schedule_detail', schedule_id=item.id) }}">Ouvrir la séance</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">Aucun cours.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</body>
+</html>

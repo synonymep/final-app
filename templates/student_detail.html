@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Fiche etudiant{% endblock %}
+{% block content %}
+<div class="student-hero card">
+    <div class="student-hero-main">
+        <div class="avatar-badge xl">{{ (student.full_name or '?')[:1] }}</div>
+        <div>
+            <span class="eyebrow">Fiche etudiant</span>
+            <h1>{{ student.full_name }}</h1>
+            <p class="muted">{{ student.student_code }} · {{ student.phone or '-' }} · {{ student.email or 'Email non renseigne' }}</p>
+        </div>
+    </div>
+    <div class="action-bar compact-actions">
+        {% if can('students.view') %}<a class="btn btn-light" href="{{ url_for('students') }}">Retour liste</a>{% endif %}
+        {% if can('students.manage') %}<a class="btn" href="{{ url_for('student_edit', student_id=student.id) }}">Modifier</a>{% endif %}
+        {% if can('students.manage') %}<a class="btn btn-light" href="{{ url_for('enrollment_create', student_id=student.id) }}">Ajouter inscription</a>{% endif %}
+        {% if can('students.manage') %}<a class="btn btn-light" href="{{ url_for('student_transfer', student_id=student.id) }}">Transferer</a>{% endif %}
+        {% if can('payments.manage') %}<a class="btn btn-light" href="{{ url_for('payment_create', student_id=student.id) }}">Ajouter paiement</a>{% endif %}
+        {% if can('certificates.manage') %}<a class="btn btn-light" href="{{ url_for('certificate_create', student_id=student.id) }}">Generer attestation</a>{% endif %}
+        <a class="btn btn-light" href="{{ url_for('student_card', student_id=student.id) }}">Carte inscription</a>
+        {% if can('students.manage') %}
+            {% if student.status == 'archived' %}
+            <form class="inline-form" method="post" action="{{ url_for('student_restore', student_id=student.id) }}"><button class="btn btn-light" type="submit">Restaurer</button></form>
+            {% else %}
+            <form class="inline-form" method="post" action="{{ url_for('student_archive', student_id=student.id) }}" onsubmit="return confirm('Archiver cet etudiant ? Il pourra etre restaure.');"><button class="btn btn-danger" type="submit">Archiver</button></form>
+            <form class="inline-form" method="post" action="{{ url_for('student_delete', student_id=student.id) }}" onsubmit="return confirm('Supprimer definitivement cet etudiant ? Cette action est irreversible.');"><button class="btn btn-light" type="submit">Supprimer definitivement</button></form>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<section class="card relation-strip highlight-panel page-subnav">
+    <div class="relation-strip-head">
+        <span class="eyebrow">Navigation liee</span>
+        <strong>Acces rapide vers l etudiant, ses groupes et ses professeurs.</strong>
+        <p class="muted">Une navigation compacte permet de revenir au bon ecran sans alourdir la fiche.</p>
+    </div>
+    <div class="entity-cluster">
+        {{ entity.student_link(student, (student.student_code or '') ~ (' · ' ~ (student.phone or 'Sans telephone')), 'compact') }}
+        {% set rel = namespace(teacher_ids=[], shown=0) %}
+        {% for enrollment in student.active_enrollments[:3] if enrollment.group %}
+            {{ entity.group_link(enrollment.group, (enrollment.group.subject.name if enrollment.group.subject else '-') ~ ' · ' ~ (enrollment.group.level.name if enrollment.group.level else '-'), 'compact') }}
+        {% else %}
+            <span class="muted">Aucun groupe actif pour cet etudiant.</span>
+        {% endfor %}
+        {% if student.active_enrollments|length > 3 %}<span class="badge info">+{{ student.active_enrollments|length - 3 }} groupe(s)</span>{% endif %}
+        {% for enrollment in student.active_enrollments if enrollment.group and enrollment.group.teacher %}
+            {% if enrollment.group.teacher.id not in rel.teacher_ids and rel.shown < 2 %}
+                {{ entity.teacher_link(enrollment.group.teacher, enrollment.group.teacher.specialization or 'Professeur lie', 'compact') }}
+                {% set rel.teacher_ids = rel.teacher_ids + [enrollment.group.teacher.id] %}{% set rel.shown = rel.shown + 1 %}
+            {% endif %}
+        {% endfor %}
+    </div>
+</section>
+
+<div class="student-kpis">
+    <div class="mini-kpi">
+        <span>Total paye</span>
+        <strong>{{ student.total_paid|money }}</strong>
+    </div>
+    <div class="mini-kpi">
+        <span>Dernier paiement</span>
+        <strong>{{ student.last_payment_date or '-' }}</strong>
+    </div>
+    <div class="mini-kpi">
+        <span>Statut</span>
+        <strong>{% if student.status in ['suspended', 'inactive'] %}Suspendu{% elif student.status in ['terminated', 'finished'] %}Termine{% elif student.status == 'archived' %}Archive{% else %}Actif{% endif %}</strong>
+    </div>
+    <div class="mini-kpi">
+        <span>Groupe</span>
+        <strong>{{ student.current_group_names or '-' }}</strong>
+    </div>
+</div>
+
+<div class="split-grid student-detail-grid">
+    <section class="card">
+        <div class="section-header"><h2>Informations principales</h2></div>
+        <div class="info-list">
+            <div><span>Email</span><strong>{{ student.email or '-' }}</strong></div>
+            <div><span>Telephone</span><strong>{{ student.phone or '-' }}</strong></div>
+            <div><span>Telephone parent</span><strong>{{ student.parent_phone or '-' }}</strong></div>
+            <div><span>Adresse</span><strong>{{ student.address or '-' }}</strong></div>
+            <div>
+                <span>Groupes actifs</span>
+                <div class="mini-link-cluster">
+                    {% for enrollment in student.active_enrollments[:3] if enrollment.group %}
+                        {{ entity.group_link(enrollment.group, enrollment.group.group_code, 'compact') }}
+                    {% else %}
+                        <span class="muted">-</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div><span>Observation</span><strong>{{ student.note or '-' }}</strong></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-header"><h2>Absences recentes</h2></div>
+        <table class="table table-modern compact-table">
+            <thead><tr><th>Date</th><th>Groupe</th><th>Statut</th><th>Observation</th></tr></thead>
+            <tbody>
+                {% for item in student.attendances[-5:]|reverse %}
+                <tr>
+                    <td>{{ item.attendance_date }}</td>
+                    <td>{% if item.group %}{{ entity.group_link(item.group, item.group.group_code, 'compact') }}{% else %}-{% endif %}</td>
+                    <td><span class="badge {% if item.status == 'absent' %}danger{% elif item.status == 'late' %}warning{% else %}success{% endif %}">{{ item.status }}</span></td>
+                    <td>{{ item.observation or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">Aucune absence/presence enregistree.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<section class="card card-table-modern">
+    <div class="section-header">
+        <h2>Inscriptions</h2>
+        {% if can('students.manage') %}<a class="btn btn-light btn-xs" href="{{ url_for('enrollment_create', student_id=student.id) }}">Nouvelle inscription</a>{% endif %}
+    </div>
+    <div class="table-wrap">
+        <table class="table table-modern compact-table">
+            <thead>
+                <tr>
+                    <th>Numero</th>
+                    <th>Groupe</th>
+                    <th>Prix final</th>
+                    <th>Paye</th>
+                    <th>Reste</th>
+                    <th>Presence</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in student.enrollments %}
+                {% set attendance_stats = attendance_counts_for_enrollment(item) %}
+                <tr>
+                    <td>{{ item.enrollment_no }}</td>
+                    <td>
+                        {% if item.group %}
+                        {{ entity.group_link(item.group, (item.group.subject.name if item.group.subject else '-') ~ ' · ' ~ (item.group.level.name if item.group.level else '-'), 'compact') }}
+                        {% else %}-{% endif %}
+                    </td>
+                    <td>{{ item.final_price|money }}</td>
+                    <td>{{ item.amount_paid|money }}</td>
+                    <td>{{ item.remaining_balance|money }}</td>
+                    <td>
+                        <div class="stacked-cell">
+                            <strong>{{ attendance_stats.total }}</strong>
+                            <small class="muted">P {{ attendance_stats.present }} · A {{ attendance_stats.absent }} · R {{ attendance_stats.late }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge {% if item.status == 'archived' %}neutral{% elif item.payment_status == 'paid' %}success{% elif item.payment_status == 'partial' %}warning{% else %}danger{% endif %}">{{ 'Archivee' if item.status == 'archived' else item.payment_status }}</span>
+                    </td>
+                    <td class="mobile-stack-actions">
+                        {% if can('students.manage') %}<a href="{{ url_for('enrollment_edit', enrollment_id=item.id) }}">Modifier</a>{% endif %}
+                        {% if item.group %}<a href="{{ url_for('group_detail', group_id=item.group.id) }}">Groupe</a>{% endif %}
+                        {% if can('students.manage') %}<form class="inline-form" method="post" action="{{ url_for('enrollment_delete', enrollment_id=item.id) }}" onsubmit="return confirm('Supprimer définitivement cette inscription ?');"><button class="link-btn danger" type="submit">Supprimer inscription</button></form>{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8">Aucune inscription.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card card-table-modern">
+    <div class="section-header">
+        <h2>Paiements</h2>
+        {% if can('payments.manage') %}<a class="btn btn-light btn-xs" href="{{ url_for('payment_create', student_id=student.id) }}">Ajouter paiement</a>{% endif %}
+    </div>
+    <div class="table-wrap">
+        <table class="table table-modern compact-table">
+            <thead><tr><th>Date</th><th>Periode / Groupe</th><th>Montant</th><th>Type</th><th>Recu</th></tr></thead>
+            <tbody>
+                {% for item in student.payments %}
+                <tr>
+                    <td>{{ item.payment_date.strftime('%d/%m/%Y') if item.payment_date else '-' }}</td>
+                    <td>
+                        <div>{{ item.paid_month or '-' }}</div>
+                        <div class="small">{% if item.group %}{{ entity.group_link(item.group, item.group.group_code, 'compact') }}{% else %}-{% endif %}</div>
+                    </td>
+                    <td>{{ item.amount|money }}</td>
+                    <td>{{ item.payment_type }}</td>
+                    <td>{% if item.receipt %}<a href="{{ url_for('payment_receipt', payment_id=item.id) }}">{{ item.receipt.receipt_no }}</a>{% else %}-{% endif %}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">Aucun paiement.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card card-table-modern">
+    <div class="section-header">
+        <h2>Attestations</h2>
+        {% if can('certificates.manage') %}<a class="btn btn-light btn-xs" href="{{ url_for('certificate_create', student_id=student.id) }}">Nouvelle attestation</a>{% endif %}
+    </div>
+    <div class="table-wrap">
+        <table class="table table-modern compact-table">
+            <thead><tr><th>Numero</th><th>Type</th><th>Date</th><th>Impression</th></tr></thead>
+            <tbody>
+                {% for item in student.certificates %}
+                <tr>
+                    <td>{{ item.certificate_no }}</td>
+                    <td>{{ item.certificate_type }}</td>
+                    <td>{{ item.issue_date.strftime('%d/%m/%Y') if item.issue_date else '-' }}</td>
+                    <td><a href="{{ url_for('certificate_print', certificate_id=item.id) }}">Imprimer</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">Aucune attestation.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

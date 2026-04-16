@@ -1,0 +1,1 @@
+Revision premium compacte: topbar plus fine, navigation liee non sticky, cartes groupe/etudiant/prof plus petites, niveaux sans matiere visible et harmonisation des doublons de niveaux.

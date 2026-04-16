@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Emploi du temps{% endblock %}
+{% block content %}
+<div class="page-header modern-page-header">
+    <div>
+        <span class="eyebrow">Planification</span>
+        <h1>Emploi du temps</h1>
+        <p class="muted">Vue professionnelle des créneaux du centre : horaire, prochaine occurrence, groupe, professeur et salle dans un format plus lisible.</p>
+    </div>
+    <div class="action-bar compact-actions">
+        {% if can('schedules.manage') %}<a class="btn" href="{{ url_for('schedule_create') }}">Ajouter une séance</a>{% endif %}
+        <a class="btn btn-light" href="{{ url_for('dashboard') }}">Retour au tableau de bord</a>
+    </div>
+</div>
+
+<section class="card filter-panel">
+    <form class="toolbar payment-toolbar" method="get">
+        <div class="filter-field">
+            <label for="schedule-date">Date affichée</label>
+            <input id="schedule-date" type="date" name="date" value="{{ selected_date.isoformat() }}">
+        </div>
+        <div class="filter-actions">
+            <button class="btn" type="submit">Afficher</button>
+        </div>
+    </form>
+</section>
+
+<section class="schedule-board-grid">
+    {% for item in schedules %}
+    <article class="schedule-board-card" style="--slot-color: {{ item.group.display_color }};">
+        <div class="schedule-board-top">
+            <div class="schedule-time-badge">{{ item.start_time.strftime('%H:%M') }} - {{ item.end_time.strftime('%H:%M') }}</div>
+            <span class="badge neutral">{{ next_schedule_occurrence(item, selected_date).strftime('%d/%m/%Y') }}</span>
+        </div>
+        <div class="schedule-board-body">
+            <div class="schedule-line-item">
+                <span>Groupe</span>
+                <a class="color-pill clickable-pill" style="{{ color_badge_style(item.group.display_color) }}" href="{{ url_for('group_detail', group_id=item.group.id) }}">{{ item.group.name }}</a>
+            </div>
+            <div class="schedule-line-item">
+                <span>Professeur</span>
+                <a class="color-pill clickable-pill" style="{{ color_badge_style(item.teacher.color or item.group.display_color) }}" href="{{ url_for('teacher_detail', teacher_id=item.teacher.id) }}">{{ item.teacher.full_name }}</a>
+            </div>
+            <div class="schedule-line-item">
+                <span>Salle</span>
+                <strong>{{ item.classroom.name }}</strong>
+            </div>
+            <div class="schedule-line-item schedule-line-item-wide">
+                <span>Rythme</span>
+                <strong>{{ schedule_display_day(item) }}</strong>
+            </div>
+        </div>
+        <div class="schedule-board-actions">
+            <a class="btn btn-light" href="{{ url_for('schedule_detail', schedule_id=item.id) }}">Ouvrir</a>
+            {% if can('schedules.manage') %}<a class="btn" href="{{ url_for('schedule_edit', schedule_id=item.id) }}">Modifier</a>{% endif %}
+        </div>
+    </article>
+    {% else %}
+    <section class="card empty-state-card">
+        <h2>Aucune séance pour cette date</h2>
+        <p class="muted">Choisis un autre jour ou ajoute un nouveau créneau pour commencer.</p>
+    </section>
+    {% endfor %}
+</section>
+{% endblock %}

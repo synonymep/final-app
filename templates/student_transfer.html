@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Transferer etudiant{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Transferer {{ student.full_name }}</h1></div>
+<section class="card">
+    <p class="muted">Selectionne l'inscription active a transferer, puis le nouveau groupe.</p>
+    <form method="post" class="form-grid two-columns">
+        <label>Inscription source
+            <select name="source_enrollment_id" required>
+                {% for item in active_enrollments %}
+                <option value="{{ item.id }}">{{ item.enrollment_no }} - {{ item.group.name if item.group else '-' }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Nouveau groupe
+            <select name="target_group_id" required>
+                {% for item in groups %}
+                <option value="{{ item.id }}">{{ item.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Date du transfert
+            <input type="date" name="transfer_date" value="{{ today.isoformat() }}">
+        </label>
+        <label>Nouveau prix
+            <input type="number" step="0.01" name="price" placeholder="Prix du nouveau groupe (laisser vide pour prix auto)">
+        </label>
+        <label>Remise
+            <input type="number" step="0.01" name="discount" value="0.00">
+        </label>
+        <label class="full-width">Note
+            <textarea name="note" rows="4" placeholder="Motif du transfert, remarque..."></textarea>
+        </label>
+        <div class="full-width action-bar">
+            <button class="btn" type="submit">Valider le transfert</button>
+            <a class="btn btn-light" href="{{ url_for('student_detail', student_id=student.id) }}">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

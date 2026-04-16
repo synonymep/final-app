@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Rapport des absences{% endblock %}
+{% block content %}
+<div class="page-header page-header-modern">
+    <div>
+        <span class="eyebrow">Suivi disciplinaire</span>
+        <h1>Rapport des absences</h1>
+        <p class="muted">Absents, retards et justifications sur une journée ou une période complète.</p>
+    </div>
+    <a class="btn" href="{{ url_for('attendance_report_pdf', date=(selected_date.isoformat() if selected_date else ''), date_from=(date_from.isoformat() if date_from else ''), date_to=(date_to.isoformat() if date_to else ''), group_id=group_id or '', student_id=student_id or '', status=status_filter) }}">Exporter PDF</a>
+</div>
+
+<section class="stats-grid stats-grid-compact mb-16">
+    <article class="stat-card"><span class="stat-label">Total incidents</span><strong>{{ report.total }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Absents</span><strong>{{ report.by_status.get('absent', 0) }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Retards</span><strong>{{ report.by_status.get('late', 0) }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Justifiés</span><strong>{{ report.by_status.get('excused', 0) }}</strong></article>
+</section>
+
+<section class="card payment-filters-card">
+    <div class="section-header compact-header">
+        <div>
+            <h2>Filtres avancés</h2>
+            <p class="muted">Choisis une journée précise ou une période, puis affine par groupe, élève ou statut.</p>
+        </div>
+    </div>
+    <form class="toolbar payment-toolbar" method="get">
+        <div class="filter-field">
+            <label for="report-date">Jour rapide</label>
+            <input id="report-date" type="date" name="date" value="{{ selected_date.isoformat() if selected_date else '' }}">
+        </div>
+        <div class="filter-field">
+            <label for="report-date-from">Du</label>
+            <input id="report-date-from" type="date" name="date_from" value="{{ date_from.isoformat() if date_from else '' }}">
+        </div>
+        <div class="filter-field">
+            <label for="report-date-to">Au</label>
+            <input id="report-date-to" type="date" name="date_to" value="{{ date_to.isoformat() if date_to else '' }}">
+        </div>
+        <div class="filter-field">
+            <label for="report-group">Groupe</label>
+            <select id="report-group" name="group_id">
+                <option value="">Tous les groupes</option>
+                {% for group in groups_list %}
+                <option value="{{ group.id }}" {% if group_id == group.id %}selected{% endif %}>{{ group.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="report-student">Étudiant</label>
+            <select id="report-student" name="student_id">
+                <option value="">Tous les étudiants</option>
+                {% for student in students_list %}
+                <option value="{{ student.id }}" {% if student_id == student.id %}selected{% endif %}>{{ student.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="report-status">Statut</label>
+            <select id="report-status" name="status">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Tous les incidents</option>
+                <option value="absent" {% if status_filter == 'absent' %}selected{% endif %}>Absents</option>
+                <option value="late" {% if status_filter == 'late' %}selected{% endif %}>Retards</option>
+                <option value="excused" {% if status_filter == 'excused' %}selected{% endif %}>Justifiés</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn" type="submit">Filtrer</button>
+            <a class="btn btn-light" href="{{ url_for('attendance_report') }}">Réinitialiser</a>
+        </div>
+    </form>
+</section>
+
+<section class="card card-table-modern">
+    <div class="section-header compact-header">
+        <div>
+            <h2>Détail des absences</h2>
+            <p class="muted">{{ report['items']|length }} ligne(s) trouvée(s).</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="table table-modern">
+            <thead>
+                <tr><th>Date</th><th>Étudiant</th><th>Groupe</th><th>Statut</th><th>Justification</th><th>Observation</th></tr>
+            </thead>
+            <tbody>
+                {% for item in report['items'] %}
+                <tr>
+                    <td>{{ item.attendance_date.strftime('%d/%m/%Y') if item.attendance_date else '-' }}</td>
+                    <td>{% if item.student %}{{ entity.student_link(item.student, item.student.student_code, 'compact') }}{% else %}-{% endif %}</td>
+                    <td>{% if item.group %}{{ entity.group_link(item.group, item.group.group_code, 'compact') }}{% else %}-{% endif %}</td>
+                    <td>
+                        {% if item.status == 'absent' %}<span class="badge danger">Absent</span>
+                        {% elif item.status == 'late' %}<span class="badge warning">Retard</span>
+                        {% elif item.status == 'excused' %}<span class="badge neutral">Justifié</span>
+                        {% else %}<span class="badge success">Présent</span>{% endif %}
+                    </td>
+                    <td>{{ item.justification or '-' }}</td>
+                    <td>{{ item.observation or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">Aucune absence pour cette sélection.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

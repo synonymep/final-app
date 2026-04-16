@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Salles{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Salles</h1></div>
+    <div class="actions">
+        <a class="btn btn-light" href="{{ url_for('classrooms_calendar') }}">Calendrier visuel</a>
+        <a class="btn" href="{{ url_for('classroom_create') }}">Ajouter une salle</a>
+    </div>
+</div>
+<form class="toolbar" method="get">
+    <select name="status">
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Actives</option>
+        <option value="archived" {% if status_filter == 'archived' %}selected{% endif %}>Archives</option>
+        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Toutes</option>
+    </select>
+    <button class="btn" type="submit">Filtrer</button>
+</form>
+<section class="card">
+    <table class="table">
+        <thead><tr><th>Nom</th><th>Capacite</th><th>Localisation</th><th>Etat aujourd hui</th><th></th></tr></thead>
+        <tbody>
+            {% for item in classrooms %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.capacity }}</td>
+                <td>{{ item.location or '-' }}</td>
+                <td>
+                    {% if item.status == 'archived' %}
+                        <span class="badge warning">Archivee</span>
+                    {% elif item.id in occupied_ids %}
+                        <span class="badge danger">Occupee</span>
+                    {% else %}
+                        <span class="badge success">Libre</span>
+                    {% endif %}
+                </td>
+                <td class="actions">
+                    <a href="{{ url_for('classroom_edit', classroom_id=item.id) }}">Modifier</a>
+                    {% if item.status == 'archived' %}
+                    <form class="inline-form" method="post" action="{{ url_for('classroom_restore', classroom_id=item.id) }}"><button class="link-btn" type="submit">Restaurer</button></form>
+                    {% else %}
+                    <form class="inline-form" method="post" action="{{ url_for('classroom_archive', classroom_id=item.id) }}" onsubmit="return confirm('Archiver cette salle ?');"><button class="link-btn danger" type="submit">Archiver</button></form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">Aucune salle.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

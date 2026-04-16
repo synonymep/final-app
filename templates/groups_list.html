@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Groupes{% endblock %}
+{% block content %}
+<div class="page-header modern-page-header">
+    <div>
+        <span class="eyebrow">Organisation des groupes</span>
+        <h1>Groupes</h1>
+        <p class="muted">Vue claire des groupes, de leurs créneaux, de leurs professeurs et du remplissage des classes.</p>
+    </div>
+    <div class="action-bar compact-actions">
+        {% if can('groups.manage') %}<a class="btn" href="{{ url_for('group_create') }}">Ajouter un groupe</a>{% endif %}
+    </div>
+</div>
+
+<section class="card filter-panel">
+    <form class="toolbar payment-toolbar" method="get">
+        <div class="filter-field filter-search">
+            <label for="group-search">Recherche</label>
+            <input id="group-search" type="search" name="q" value="{{ q }}" placeholder="Nom du groupe ou code">
+        </div>
+        <div class="filter-field">
+            <label for="group-status">Statut</label>
+            <select id="group-status" name="status">
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Actifs</option>
+                <option value="archived" {% if status_filter == 'archived' %}selected{% endif %}>Archives</option>
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Tous</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn" type="submit">Filtrer</button>
+            <a class="btn btn-light" href="{{ url_for('groups') }}">Réinitialiser</a>
+        </div>
+    </form>
+</section>
+
+<section class="group-directory-grid">
+    {% for item in groups %}
+    <article class="group-directory-card" style="--group-color: {{ item.display_color }};">
+        <div class="group-directory-head">
+            <div>
+                <span class="color-pill" style="{{ color_badge_style(item.display_color) }}">{{ item.name }}</span>
+                <p class="muted">{{ item.group_code }} · {{ item.subject.name }} · {{ item.level.name }}</p>
+            </div>
+            <span class="badge info">{{ item.students_count }} / {{ item.max_students }} élèves</span>
+        </div>
+        <div class="group-directory-meta">
+            <div>
+                <span>Professeur</span>
+                <a class="color-pill clickable-pill" style="{{ color_badge_style(item.teacher.color or item.display_color) }}" href="{{ url_for('teacher_detail', teacher_id=item.teacher.id) }}">{{ item.teacher.full_name }}</a>
+            </div>
+            <div>
+                <span>Prix</span>
+                <strong>{{ item.course_price|money }}</strong>
+            </div>
+        </div>
+        <div class="group-slots-stack">
+            {% if item.schedule_slots %}
+                {% for slot in item.schedule_slots %}
+                <a class="group-slot-card" href="{{ url_for('schedule_detail', schedule_id=slot.id) }}">
+                    <strong>{{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}</strong>
+                    <small>{{ weekday_label(slot.lesson_date.weekday()) }} · {{ slot.classroom.name }}</small>
+                </a>
+                {% endfor %}
+            {% else %}
+                <span class="muted">Aucune séance définie.</span>
+            {% endif %}
+        </div>
+        <div class="group-directory-actions">
+            <a class="btn btn-light" href="{{ url_for('group_detail', group_id=item.id) }}">Ouvrir</a>
+            <a class="btn btn-light" href="{{ url_for('group_students', group_id=item.id) }}">Élèves</a>
+            {% if can('groups.manage') %}<a class="btn" href="{{ url_for('group_edit', group_id=item.id) }}">Modifier</a>{% endif %}
+            {% if can('groups.manage') %}
+                {% if item.status == 'archived' %}
+                <form class="inline-form" method="post" action="{{ url_for('group_restore', group_id=item.id) }}"><button class="btn" type="submit">Restaurer</button></form>
+                {% else %}
+                <form class="inline-form" method="post" action="{{ url_for('group_archive', group_id=item.id) }}" onsubmit="return confirm('Supprimer ce groupe ? Il sera archivé et pourra être restauré.');"><button class="btn btn-danger" type="submit">Supprimer</button></form>
+                {% endif %}
+            {% endif %}
+        </div>
+    </article>
+    {% else %}
+    <section class="card empty-state-card">
+        <h2>Aucun groupe</h2>
+        <p class="muted">Ajoute un groupe pour démarrer la planification des cours.</p>
+    </section>
+    {% endfor %}
+</section>
+{% endblock %}

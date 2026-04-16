@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Calendrier des salles{% endblock %}
+{% block content %}
+<div class="page-header modern-page-header">
+    <div>
+        <span class="eyebrow">Occupation premium</span>
+        <h1>Calendrier visuel des salles</h1>
+        <p class="muted">Semaine du {{ week_start.strftime('%d/%m/%Y') }} au {{ week_end.strftime('%d/%m/%Y') }} avec accès direct à la séance, au groupe et au professeur.</p>
+    </div>
+    <div class="actions compact-actions">
+        <a class="btn btn-light" href="{{ url_for('classrooms_calendar', week_start=previous_week.isoformat(), classroom_id=selected_room_id) }}">Semaine précédente</a>
+        <a class="btn btn-light" href="{{ url_for('classrooms_calendar') }}">Cette semaine</a>
+        <a class="btn btn-light" href="{{ url_for('classrooms_calendar', week_start=next_week.isoformat(), classroom_id=selected_room_id) }}">Semaine suivante</a>
+        <a class="btn" href="{{ url_for('classrooms') }}">Retour aux salles</a>
+    </div>
+</div>
+
+<section class="card filter-panel">
+    <form class="toolbar payment-toolbar" method="get">
+        <div class="filter-field">
+            <label for="calendar-week">Début de semaine</label>
+            <input id="calendar-week" type="date" name="week_start" value="{{ week_start.isoformat() }}">
+        </div>
+        <div class="filter-field">
+            <label for="calendar-room">Salle</label>
+            <select id="calendar-room" name="classroom_id">
+                <option value="">Toutes les salles</option>
+                {% for room in all_classrooms %}
+                <option value="{{ room.id }}" {% if selected_room_id == room.id %}selected{% endif %}>{{ room.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn" type="submit">Afficher</button>
+        </div>
+    </form>
+</section>
+
+<section class="card calendar-card premium-calendar-card">
+    <div class="calendar-grid-wrapper">
+        <table class="table room-calendar premium-calendar-table">
+            <thead>
+                <tr>
+                    <th class="sticky-col">Salle</th>
+                    {% for day_item in week_dates %}
+                    <th>
+                        {{ day_item.strftime('%A')|capitalize }}<br>
+                        <span class="muted">{{ day_item.strftime('%d/%m') }}</span>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in classrooms %}
+                <tr>
+                    <td class="sticky-col room-label">
+                        <strong>{{ room.name }}</strong><br>
+                        <span class="muted">Capacité : {{ room.capacity }}</span>
+                    </td>
+                    {% for day_item in week_dates %}
+                    <td>
+                        {% set items = calendar_map[room.id][day_item] %}
+                        {% if items %}
+                            <div class="calendar-slot-list premium-calendar-slot-list">
+                            {% for item in items %}
+                                <div class="calendar-slot occupied premium-calendar-slot" style="--slot-color: {{ item.group.display_color }};">
+                                    <a class="calendar-slot-time" href="{{ url_for('schedule_detail', schedule_id=item.id) }}">{{ item.start_time.strftime('%H:%M') }} - {{ item.end_time.strftime('%H:%M') }}</a>
+                                    <a class="calendar-slot-main" href="{{ url_for('group_detail', group_id=item.group.id) }}">{{ item.group.name }}</a>
+                                    <a class="calendar-slot-sub" href="{{ url_for('teacher_detail', teacher_id=item.teacher.id) }}">{{ item.teacher.full_name if item.teacher else '-' }}</a>
+                                    <small>{{ schedule_display_day(item) }}</small>
+                                </div>
+                            {% endfor %}
+                            </div>
+                        {% else %}
+                            <span class="badge success">Libre</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% else %}
+                <tr><td colspan="8">Aucune salle active.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

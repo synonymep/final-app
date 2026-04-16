@@ -1,0 +1,6 @@
+Synonyme Privé | Topbar refinement
+
+- Global search band reduced and cleaned for a more professional look.
+- Duplicate branding reduced: desktop topbar logo mark hidden, sidebar keeps the main logo.
+- Topbar controls tightened (date chip, theme toggle, user pill, quick actions).
+- Mobile still keeps a compact logo in the topbar for clarity when the sidebar is closed.

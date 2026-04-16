@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Recherche globale - {{ branding.app_name }}{% endblock %}
+{% block content %}
+<section class="card search-hero">
+    <div>
+        <span class="eyebrow">Recherche premium</span>
+        <h1>Recherche globale</h1>
+        <p class="muted">Retrouve rapidement un étudiant, un groupe, un professeur, un paiement, un reçu ou une attestation depuis une seule interface.</p>
+    </div>
+    <div class="search-hero-meta">
+        {% if q %}
+            <div class="search-query-pill">
+                <span>Mot-clé actif</span>
+                <strong>{{ q }}</strong>
+            </div>
+            <div class="search-query-pill soft">
+                <span>Résultats</span>
+                <strong>{{ total_results }}</strong>
+            </div>
+        {% else %}
+            <div class="search-query-pill soft wide">
+                <span>Astuce</span>
+                <strong>Utilise la recherche du haut ou le raccourci Ctrl / ⌘ + K.</strong>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{% if q %}
+<div class="search-summary-grid">
+    <span class="badge info">Mot-clé : {{ q }}</span>
+    <span class="badge">Total : {{ total_results }}</span>
+    <span class="badge">Étudiants : {{ results.students|length }}</span>
+    <span class="badge">Groupes : {{ results.groups|length }}</span>
+    <span class="badge">Professeurs : {{ results.teachers|length }}</span>
+    <span class="badge">Paiements : {{ results.payments|length }}</span>
+    <span class="badge">Reçus : {{ results.receipts|length }}</span>
+    <span class="badge">Attestations : {{ results.certificates|length }}</span>
+</div>
+{% endif %}
+
+{% if q and total_results %}
+<nav class="search-jump-links" aria-label="Aller à une catégorie de résultats">
+    {% if results.students %}<a href="#search-students">Étudiants</a>{% endif %}
+    {% if results.groups %}<a href="#search-groups">Groupes</a>{% endif %}
+    {% if results.teachers %}<a href="#search-teachers">Professeurs</a>{% endif %}
+    {% if results.payments %}<a href="#search-payments">Paiements</a>{% endif %}
+    {% if results.receipts %}<a href="#search-receipts">Reçus</a>{% endif %}
+    {% if results.certificates %}<a href="#search-certificates">Attestations</a>{% endif %}
+</nav>
+{% endif %}
+
+{% if not q %}
+<div class="card empty-search premium-empty-state">
+    <h3>Lance une recherche</h3>
+    <p>Utilise la barre en haut pour chercher un étudiant, un groupe, un numéro de reçu, une attestation ou un paiement.</p>
+</div>
+{% elif total_results == 0 %}
+<div class="card empty-search premium-empty-state">
+    <h3>Aucun résultat</h3>
+    <p>Aucun élément ne correspond à <strong>{{ q }}</strong>.</p>
+</div>
+{% else %}
+<div class="search-results-grid">
+    <section id="search-students" class="card search-result-card premium-search-card">
+        <div class="section-header"><h2>Étudiants</h2><span class="badge">{{ results.students|length }}</span></div>
+        <div class="search-result-list">
+            {% for student in results.students %}
+            <a class="search-result-item premium-result-item" href="{{ url_for('student_detail', student_id=student.id) }}">
+                <strong>{{ student.full_name }}</strong>
+                <span>{{ student.student_code }} · {{ student.current_group_names }}</span>
+                <small>{{ student.phone or 'Sans téléphone' }}</small>
+            </a>
+            {% else %}
+            <div class="search-result-item"><small>Aucun étudiant trouvé.</small></div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="search-groups" class="card search-result-card premium-search-card">
+        <div class="section-header"><h2>Groupes</h2><span class="badge">{{ results.groups|length }}</span></div>
+        <div class="search-result-list">
+            {% for group in results.groups %}
+            <a class="search-result-item premium-result-item" href="{{ url_for('group_detail', group_id=group.id) }}">
+                <strong>{{ group.name }}</strong>
+                <span>{{ group.group_code }} · {{ group.level.name if group.level else '-' }} · {{ group.classroom.name if group.classroom else '-' }}</span>
+                <small>{{ group.teacher.full_name if group.teacher else 'Sans professeur' }}</small>
+            </a>
+            {% else %}
+            <div class="search-result-item"><small>Aucun groupe trouvé.</small></div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="search-payments" class="card search-result-card premium-search-card">
+        <div class="section-header"><h2>Paiements</h2><span class="badge">{{ results.payments|length }}</span></div>
+        <div class="search-result-list">
+            {% for payment in results.payments %}
+            <a class="search-result-item premium-result-item" href="{{ url_for('payments', q=payment.student.full_name) }}">
+                <strong>{{ '%.2f'|format(payment.amount or 0) }} DH</strong>
+                <span>{{ payment.student.full_name }} · {{ payment.group.name if payment.group else '-' }}</span>
+                <small>{{ payment.payment_date.strftime('%d/%m/%Y') if payment.payment_date else '-' }} · {{ payment.reference_no or 'Sans référence' }}</small>
+            </a>
+            {% else %}
+            <div class="search-result-item"><small>Aucun paiement trouvé.</small></div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="search-receipts" class="card search-result-card premium-search-card">
+        <div class="section-header"><h2>Reçus</h2><span class="badge">{{ results.receipts|length }}</span></div>
+        <div class="search-result-list">
+            {% for receipt in results.receipts %}
+            <a class="search-result-item premium-result-item" href="{{ url_for('payment_receipt', payment_id=receipt.payment_id) }}">
+                <strong>{{ receipt.receipt_no }}</strong>
+                <span>{{ receipt.student.full_name if receipt.student else '-' }}</span>
+                <small>{{ receipt.issue_date.strftime('%d/%m/%Y') if receipt.issue_date else '-' }}</small>
+            </a>
+            {% else %}
+            <div class="search-result-item"><small>Aucun reçu trouvé.</small></div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="search-certificates" class="card search-result-card premium-search-card">
+        <div class="section-header"><h2>Attestations</h2><span class="badge">{{ results.certificates|length }}</span></div>
+        <div class="search-result-list">
+            {% for certificate in results.certificates %}
+            <a class="search-result-item premium-result-item" href="{{ url_for('certificate_print', certificate_id=certificate.id) }}">
+                <strong>{{ certificate.certificate_no }}</strong>
+                <span>{{ certificate.student.full_name if certificate.student else '-' }} · {{ certificate.group.name if certificate.group else '-' }}</span>
+                <small>{{ certificate.issue_date.strftime('%d/%m/%Y') if certificate.issue_date else '-' }} · {{ certificate.certificate_type }}</small>
+            </a>
+            {% else %}
+            <div class="search-result-item"><small>Aucune attestation trouvée.</small></div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="search-teachers" class="card search-result-card premium-search-card">
+        <div class="section-header"><h2>Professeurs</h2><span class="badge">{{ results.teachers|length }}</span></div>
+        <div class="search-result-list">
+            {% for teacher in results.teachers %}
+            <a class="search-result-item premium-result-item" href="{{ url_for('teacher_detail', teacher_id=teacher.id) }}">
+                <strong>{{ teacher.full_name }}</strong>
+                <span>{{ teacher.teacher_code }} · {{ teacher.specialization or 'Spécialité non précisée' }}</span>
+                <small>{{ teacher.phone or 'Sans téléphone' }}</small>
+            </a>
+            {% else %}
+            <div class="search-result-item"><small>Aucun professeur trouvé.</small></div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endif %}
+{% endblock %}

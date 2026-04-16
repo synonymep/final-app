@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ "Modifier salle" if classroom else "Nouvelle salle" }}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{{ "Modifier salle" if classroom else "Nouvelle salle" }}</h1></div>
+<section class="card">
+    <form method="post" class="form-grid two-columns">
+        <label>Nom
+            <input type="text" name="name" value="{{ classroom.name if classroom else '' }}" required>
+        </label>
+        <label>Capacite
+            <input type="number" name="capacity" value="{{ classroom.capacity if classroom else 20 }}">
+        </label>
+        <label>Localisation
+            <input type="text" name="location" value="{{ classroom.location if classroom else '' }}">
+        </label>
+        <label>Statut
+            <select name="status">
+                {% for option in ["active", "inactive"] %}
+                <option value="{{ option }}" {% if classroom and classroom.status == option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="full-width">Note
+            <textarea name="note" rows="4">{{ classroom.note if classroom else '' }}</textarea>
+        </label>
+        <div class="full-width"><button class="btn" type="submit">Enregistrer</button></div>
+    </form>
+</section>
+{% endblock %}

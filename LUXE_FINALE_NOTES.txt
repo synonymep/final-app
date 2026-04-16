@@ -1,0 +1,7 @@
+LUXE FINALE
+
+- Topbar redesigned with a more executive search experience.
+- Sidebar refined with clearer hierarchy, denser navigation and premium surfaces.
+- Cards, tables, KPI blocks and dashboard surfaces rebalanced for better detail visibility.
+- Login wording updated to reflect the final luxe version.
+- Added dark-mode refinements for the final visual layer.

@@ -1,0 +1,21 @@
+ULTRA PREMIUM UPGRADE
+=====================
+
+Principales améliorations visuelles et UX:
+- Interface plus premium sur les pages statistiques et recherche globale.
+- Calendrier des salles rendu plus lisible avec accès direct à la séance, au groupe et au professeur.
+- Rapport du jour rendu plus pratique à l'écran avant impression avec liens directs.
+- Navigation relationnelle renforcée entre étudiant, groupe, professeur et séance.
+- Correctif CSS appliqué pour éviter une rupture de style dans la couche premium.
+
+Points de navigation renforcés:
+- étudiant -> fiche étudiant
+- groupe -> fiche groupe
+- professeur -> fiche professeur
+- séance -> détail de séance
+- recherche globale -> résultats cliquables plus clairs
+
+Contrôles effectués:
+- validation syntaxique de app.py
+- ouverture de routes clés via Flask test client
+- génération d'un pack ZIP prêt à utiliser

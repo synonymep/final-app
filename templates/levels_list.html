@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Niveaux{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Niveaux</h1>
+        <p class="muted">Liste compacte des niveaux pédagogiques, sans répétition avec les matières.</p>
+    </div>
+    <a class="btn" href="{{ url_for('level_create') }}">Ajouter un niveau</a>
+</div>
+<form class="toolbar" method="get">
+    <select name="status">
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Actifs</option>
+        <option value="archived" {% if status_filter == 'archived' %}selected{% endif %}>Archives</option>
+        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Tous</option>
+    </select>
+    <button class="btn" type="submit">Filtrer</button>
+</form>
+<section class="card">
+    <table class="table">
+        <thead><tr><th>Niveau</th><th>Description</th><th>Ordre</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+            {% for item in levels %}
+            <tr>
+                <td><strong>{{ item.name }}</strong></td>
+                <td>{{ item.description or '-' }}</td>
+                <td>{{ item.order_no }}</td>
+                <td>{% if item.status == 'archived' %}<span class="badge warning">Archive</span>{% else %}{{ item.status }}{% endif %}</td>
+                <td class="actions">
+                    <a href="{{ url_for('level_edit', level_id=item.id) }}">Modifier</a>
+                    {% if item.status == 'archived' %}
+                    <form class="inline-form" method="post" action="{{ url_for('level_restore', level_id=item.id) }}"><button class="link-btn" type="submit">Restaurer</button></form>
+                    {% else %}
+                    <form class="inline-form" method="post" action="{{ url_for('level_archive', level_id=item.id) }}" onsubmit="return confirm('Archiver ce niveau ?');"><button class="link-btn danger" type="submit">Archiver</button></form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">Aucun niveau.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

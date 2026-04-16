@@ -1,0 +1,9 @@
+ULTRA PREMIUM UPGRADE
+
+- Nouveau shell plus premium avec topbar translucide, sidebar raffinée et navigation rapide.
+- Mode sombre persistant via localStorage.
+- Sidebar réductible sur desktop et menu coulissant sur mobile.
+- Horloge / date live dans la topbar.
+- Raccourci clavier Ctrl+K ou / pour focaliser la recherche globale.
+- Bouton retour en haut et micro-animations plus discrètes.
+- Finition visuelle renforcée sur cartes, formulaires, tables et détails d'entités.

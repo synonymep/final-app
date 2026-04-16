@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Reçu {{ receipt.receipt_no }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="print-page">
+    <div class="print-actions">
+        <button class="btn" onclick="window.print()">Imprimer</button>
+        <a class="btn btn-light" href="{{ url_for('payment_receipt_pdf', payment_id=payment.id) }}">PDF</a>
+        <a class="btn btn-light" href="{{ url_for('payments') }}">Retour</a>
+    </div>
+    <section class="print-card">
+        <div class="print-brand">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="{{ branding.app_name }}" class="print-logo">
+            <div>
+                <h1>{{ branding.app_name }}</h1>
+                <p>{{ branding.tagline }}</p>
+                <p>{{ branding.address }}</p>
+                <p>Tél : {{ branding.phone }}</p>
+            </div>
+        </div>
+        <div class="print-separator"></div>
+        <h2>Reçu de paiement</h2>
+        <p><strong>Numéro :</strong> {{ receipt.receipt_no }}</p>
+        <p><strong>Date :</strong> {{ receipt.issue_date }}</p>
+        <p><strong>Étudiant :</strong> {{ payment.student.full_name }}</p>
+        <p><strong>Groupe :</strong> {{ payment.group.name }}</p>
+        <p><strong>Montant :</strong> {{ payment.amount|money }}</p>
+        <p><strong>Type :</strong> {{ payment.payment_type }}</p>
+        <p><strong>Référence :</strong> {{ payment.reference_no or '-' }}</p>
+        <p><strong>Encaissé par :</strong> {{ payment.received_by }}</p>
+        <p><strong>Observation :</strong> {{ payment.note or '-' }}</p>
+    </section>
+</body>
+</html>

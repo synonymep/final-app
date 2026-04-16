@@ -1,0 +1,47 @@
+{% macro student_link(student, meta='', class_name='') -%}
+{% if student %}
+<a class="entity-nav entity-nav-student {{ class_name }}" href="{{ url_for('student_detail', student_id=student.id) }}" style="--entity-accent:#2563eb;">
+    <span class="entity-nav-icon">ET</span>
+    <span class="entity-nav-body">
+        <span class="entity-nav-label">Étudiant</span>
+        <span class="entity-nav-title">{{ student.full_name }}</span>
+        {% if meta %}<span class="entity-nav-meta">{{ meta }}</span>{% endif %}
+    </span>
+    <span class="entity-nav-arrow">↗</span>
+</a>
+{% else %}
+<span class="muted">-</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro group_link(group, meta='', class_name='') -%}
+{% if group %}
+<a class="entity-nav entity-nav-group {{ class_name }}" href="{{ url_for('group_detail', group_id=group.id) }}" style="--entity-accent:{{ group.display_color or '#2563eb' }};">
+    <span class="entity-nav-icon">GR</span>
+    <span class="entity-nav-body">
+        <span class="entity-nav-label">Groupe</span>
+        <span class="entity-nav-title">{{ group.name }}</span>
+        {% if meta %}<span class="entity-nav-meta">{{ meta }}</span>{% endif %}
+    </span>
+    <span class="entity-nav-arrow">↗</span>
+</a>
+{% else %}
+<span class="muted">-</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro teacher_link(teacher, meta='', class_name='') -%}
+{% if teacher %}
+<a class="entity-nav entity-nav-teacher {{ class_name }}" href="{{ url_for('teacher_detail', teacher_id=teacher.id) }}" style="--entity-accent:{{ teacher.color or '#0f766e' }};">
+    <span class="entity-nav-icon">PR</span>
+    <span class="entity-nav-body">
+        <span class="entity-nav-label">Professeur</span>
+        <span class="entity-nav-title">{{ teacher.full_name }}</span>
+        {% if meta %}<span class="entity-nav-meta">{{ meta }}</span>{% endif %}
+    </span>
+    <span class="entity-nav-arrow">↗</span>
+</a>
+{% else %}
+<span class="muted">-</span>
+{% endif %}
+{%- endmacro %}

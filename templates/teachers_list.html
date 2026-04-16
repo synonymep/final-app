@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Professeurs{% endblock %}
+{% block content %}
+<div class="page-header modern-page-header">
+    <div>
+        <span class="eyebrow">Équipe pédagogique</span>
+        <h1>Professeurs</h1>
+        <p class="muted">Annuaire visuel des professeurs avec accès direct à leurs groupes, leurs créneaux et leurs actions de gestion.</p>
+    </div>
+    <div class="action-bar compact-actions">
+        {% if can('teachers.manage') %}<a class="btn" href="{{ url_for('teacher_create') }}">Ajouter un professeur</a>{% endif %}
+    </div>
+</div>
+
+<section class="card filter-panel">
+    <form class="toolbar payment-toolbar" method="get">
+        <div class="filter-field filter-search">
+            <label for="teacher-search">Recherche</label>
+            <input id="teacher-search" type="search" name="q" value="{{ q }}" placeholder="Nom, code, téléphone ou spécialité">
+        </div>
+        <div class="filter-field">
+            <label for="teacher-status">Statut</label>
+            <select id="teacher-status" name="status">
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Actifs</option>
+                <option value="archived" {% if status_filter == 'archived' %}selected{% endif %}>Archives</option>
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Tous</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn" type="submit">Filtrer</button>
+            <a class="btn btn-light" href="{{ url_for('teachers') }}">Réinitialiser</a>
+        </div>
+    </form>
+</section>
+
+<section class="teacher-directory-grid">
+    {% for item in teachers %}
+    <article class="teacher-directory-card">
+        <div class="teacher-directory-head">
+            <div class="teacher-directory-title">
+                <span class="teacher-swatch" style="background: {{ item.color or '#2563eb' }};"></span>
+                <div>
+                    <h2><a class="table-main-link" href="{{ url_for('teacher_detail', teacher_id=item.id) }}">{{ item.full_name }}</a></h2>
+                    <p class="muted">{{ item.teacher_code }} · {{ item.specialization or 'Spécialité non renseignée' }}</p>
+                </div>
+            </div>
+            <span class="badge {% if item.status == 'archived' %}warning{% else %}success{% endif %}">{{ 'Archivé' if item.status == 'archived' else 'Actif' }}</span>
+        </div>
+        <div class="teacher-directory-meta">
+            <div><span>Téléphone</span><strong>{{ item.phone or '-' }}</strong></div>
+            <div><span>Email</span><strong>{{ item.email or '-' }}</strong></div>
+            <div><span>Groupes</span><strong>{{ item.groups|length }}</strong></div>
+            <div><span>Couleur</span><strong>{{ item.color or 'Auto' }}</strong></div>
+        </div>
+        <div class="teacher-groups-preview">
+            {% for group in item.groups[:4] %}
+                <a class="teacher-mini-group" href="{{ url_for('group_detail', group_id=group.id) }}" style="border-left: 4px solid {{ group.display_color }};">
+                    <strong>{{ group.name }}</strong>
+                    <small>{{ group.level.name if group.level else '' }}</small>
+                </a>
+            {% else %}
+                <span class="muted">Aucun groupe lié pour le moment.</span>
+            {% endfor %}
+        </div>
+        <div class="teacher-directory-actions">
+            <a class="btn btn-light" href="{{ url_for('teacher_detail', teacher_id=item.id) }}">Ouvrir</a>
+            {% if can('teachers.manage') %}<a class="btn btn-light" href="{{ url_for('teacher_edit', teacher_id=item.id) }}">Modifier</a>{% endif %}
+            {% if can('teachers.manage') %}
+                {% if item.status == 'archived' %}
+                <form class="inline-form" method="post" action="{{ url_for('teacher_restore', teacher_id=item.id) }}"><button class="btn" type="submit">Restaurer</button></form>
+                {% else %}
+                <form class="inline-form" method="post" action="{{ url_for('teacher_archive', teacher_id=item.id) }}" onsubmit="return confirm('Supprimer ce professeur ? Il sera archivé et pourra être restauré.');"><button class="btn btn-danger" type="submit">Supprimer</button></form>
+                {% endif %}
+            {% endif %}
+        </div>
+    </article>
+    {% else %}
+    <section class="card empty-state-card">
+        <h2>Aucun professeur</h2>
+        <p class="muted">Ajoute un professeur pour commencer à construire ton équipe pédagogique.</p>
+    </section>
+    {% endfor %}
+</section>
+{% endblock %}

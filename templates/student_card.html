@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Carte d inscription{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>Carte d inscription</h1><p class="muted">Carte imprimable de l élève.</p></div>
+    <div class="action-bar"><button class="btn btn-light" onclick="window.print()">Imprimer</button><a class="btn" href="{{ url_for('student_detail', student_id=student.id) }}">Retour fiche</a></div>
+</div>
+<section class="card student-card-print">
+    <div class="student-card-banner">{{ branding.company_name }}</div>
+    <div class="student-card-body">
+        <div class="student-card-avatar">{{ (student.full_name or '?')[:1] }}</div>
+        <div class="student-card-meta">
+            <h2>{{ student.full_name }}</h2>
+            <p><strong>Code:</strong> {{ student.student_code }}</p>
+            <p><strong>Téléphone:</strong> {{ student.phone or '-' }}</p>
+            <p><strong>Groupe:</strong> {{ student.current_group_names or '-' }}</p>
+            <p><strong>Date inscription:</strong> {{ student.registration_date.strftime('%d/%m/%Y') if student.registration_date else '-' }}</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

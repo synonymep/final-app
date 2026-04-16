@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Presences / Absences{% endblock %}
+{% block content %}
+<div class="page-header page-header-modern">
+    <div>
+        <span class="eyebrow">Suivi des presences</span>
+        <h1>Presences / Absences</h1>
+        <p class="muted">Filtres avances par periode, groupe, etudiant et statut.</p>
+    </div>
+    {% if can('attendance.manage') %}<a class="btn" href="{{ url_for('attendance_create') }}">Nouvel enregistrement</a>{% endif %}
+</div>
+
+<section class="card payment-filters-card">
+    <div class="section-header compact-header">
+        <div>
+            <h2>Filtres avances</h2>
+            <p class="muted">Affiche une journee precise ou une periode complete.</p>
+        </div>
+    </div>
+    <form class="toolbar payment-toolbar" method="get">
+        <div class="filter-field">
+            <label for="attendance-date">Jour rapide</label>
+            <input id="attendance-date" type="date" name="date" value="{{ selected_date.isoformat() }}">
+        </div>
+        <div class="filter-field">
+            <label for="attendance-date-from">Du</label>
+            <input id="attendance-date-from" type="date" name="date_from" value="{{ date_from.isoformat() if date_from else '' }}">
+        </div>
+        <div class="filter-field">
+            <label for="attendance-date-to">Au</label>
+            <input id="attendance-date-to" type="date" name="date_to" value="{{ date_to.isoformat() if date_to else '' }}">
+        </div>
+        <div class="filter-field">
+            <label for="attendance-group">Groupe</label>
+            <select id="attendance-group" name="group_id">
+                <option value="">Tous les groupes</option>
+                {% for group in groups_list %}
+                <option value="{{ group.id }}" {% if group_id == group.id %}selected{% endif %}>{{ group.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="attendance-student">Etudiant</label>
+            <select id="attendance-student" name="student_id">
+                <option value="">Tous les etudiants</option>
+                {% for student in students_list %}
+                <option value="{{ student.id }}" {% if student_id == student.id %}selected{% endif %}>{{ student.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="attendance-status">Statut</label>
+            <select id="attendance-status" name="status">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Tous</option>
+                <option value="present" {% if status_filter == 'present' %}selected{% endif %}>Present</option>
+                <option value="absent" {% if status_filter == 'absent' %}selected{% endif %}>Absent</option>
+                <option value="late" {% if status_filter == 'late' %}selected{% endif %}>Retard</option>
+                <option value="excused" {% if status_filter == 'excused' %}selected{% endif %}>Justifie</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn" type="submit">Filtrer</button>
+            <a class="btn btn-light" href="{{ url_for('attendance') }}">Reinitialiser</a>
+        </div>
+    </form>
+</section>
+
+<section class="card card-table-modern">
+    <div class="section-header compact-header">
+        <div>
+            <h2>Liste des enregistrements</h2>
+            <p class="muted">{{ items|length }} ligne(s) pour la selection en cours.</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="table table-modern mobile-stack">
+            <thead>
+                <tr><th>Date</th><th>Etudiant</th><th>Groupe</th><th>Statut</th><th>Justification</th><th class="ta-right"></th></tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td data-label="Date">{{ item.attendance_date.strftime('%d/%m/%Y') if item.attendance_date else '-' }}</td>
+                    <td data-label="Étudiant">{{ entity.student_link(item.student, item.student.student_code, 'compact') }}</td>
+                    <td data-label="Groupe">{{ entity.group_link(item.group, item.group.group_code, 'compact') }}</td>
+                    <td data-label="Statut">
+                        {% if item.status == 'absent' %}
+                            <span class="badge danger">Absent</span>
+                        {% elif item.status == 'late' %}
+                            <span class="badge warning">Retard</span>
+                        {% elif item.status == 'excused' %}
+                            <span class="badge neutral">Justifie</span>
+                        {% else %}
+                            <span class="badge success">Present</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="Justification">{{ item.justification or '-' }}</td>
+                    <td class="ta-right mobile-stack-actions" data-label="Actions">{% if can('attendance.manage') %}<a class="btn btn-light btn-xs" href="{{ url_for('attendance_edit', attendance_id=item.id) }}">Modifier</a>{% endif %}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">Aucun enregistrement.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

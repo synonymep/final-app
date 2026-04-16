@@ -1,0 +1,9 @@
+SYNONYME PRIVE - COMMERCIAL SAAS POLISH
+
+This revision focuses on visual balance and premium usability:
+- Rebuilt the topbar with a larger, cleaner search command area.
+- Grouped system actions so the header feels more like a polished SaaS interface.
+- Reduced oversized visual blocks while preserving readability of details.
+- Refined sidebar proportions, navigation density, and collapsed behavior.
+- Upgraded filter bars and table containers for clearer daily operations.
+- Kept the branded identity coherent with the Synonyme Prive blue/green palette.

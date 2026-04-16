@@ -1,0 +1,10 @@
+SYNONYME PRIVE - Branding personnalisé
+
+- Logo du centre intégré et décliné en 2 versions :
+  * static/logo.png : logo complet transparent
+  * static/logo-mark.png : monogramme / icône pour topbar, favicon et PDF
+- Palette principale alignée sur le logo : bleu, cyan, vert
+- Topbar, sidebar, boutons, cartes et page de connexion rebrandés
+- Dashboard mis à jour avec rappel de l'identité visuelle
+- Render config corrigée pour APP_NAME / COMPANY_NAME
+- PDF header et favicon utilisent le monogramme pour un rendu plus propre

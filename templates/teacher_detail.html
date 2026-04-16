@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% import "_entity_macros.html" as entity with context %}
+{% block title %}Professeur{% endblock %}
+{% block content %}
+<div class="page-header modern-page-header">
+    <div>
+        <span class="eyebrow">PROFESSEUR</span>
+        <h1><span class="color-pill" style="{{ color_badge_style(teacher.color or '#2563eb') }}">{{ teacher.full_name }}</span></h1>
+        <p class="muted">{{ teacher.teacher_code }} · {{ teacher.specialization or 'Spécialité non renseignée' }}</p>
+    </div>
+    <div class="action-bar">
+        <a class="btn btn-light" href="{{ url_for('teachers') }}">Retour à la liste</a>
+        {% if can('teachers.manage') %}<a class="btn" href="{{ url_for('teacher_edit', teacher_id=teacher.id) }}">Modifier</a>{% endif %}
+    </div>
+</div>
+
+<section class="card relation-strip highlight-panel page-subnav">
+    <div class="relation-strip-head">
+        <span class="eyebrow">Navigation liee</span>
+        <strong>Acces rapide vers les groupes et les seances du professeur.</strong>
+        <p class="muted">Une zone liee plus compacte garde les raccourcis essentiels.</p>
+    </div>
+    <div class="entity-cluster">
+        {{ entity.teacher_link(teacher, teacher.teacher_code ~ ' · ' ~ (teacher.specialization or 'Spécialité non renseignée'), 'compact') }}
+        {% for group in groups[:4] %}
+            {{ entity.group_link(group, (group.subject.name if group.subject else '-') ~ ' · ' ~ (group.level.name if group.level else '-'), 'compact') }}
+        {% else %}
+            <span class="muted">Aucun groupe lié à ce professeur.</span>
+        {% endfor %}
+        {% if groups|length > 4 %}<span class="badge info">+{{ groups|length - 4 }} groupe(s)</span>{% endif %}
+    </div>
+</section>
+
+<div class="split-grid">
+    <section class="card">
+        <h2>Informations du professeur</h2>
+        <div class="info-list schedule-detail-info">
+            <div><span>Nom</span><strong>{{ teacher.full_name }}</strong></div>
+            <div><span>Téléphone</span><strong>{{ teacher.phone or '-' }}</strong></div>
+            <div><span>Email</span><strong>{{ teacher.email or '-' }}</strong></div>
+            <div><span>Adresse</span><strong>{{ teacher.address or '-' }}</strong></div>
+            <div><span>Spécialité</span><strong>{{ teacher.specialization or '-' }}</strong></div>
+            <div><span>Nombre de groupes</span><strong>{{ groups|length }}</strong></div>
+        </div>
+    </section>
+    <section class="card">
+        <h2>Relation professeur ↔ groupes</h2>
+        <p class="muted strong-hint">Ce professeur peut gérer plusieurs groupes. Clique sur un groupe pour ouvrir sa fiche complète.</p>
+        <div class="teacher-group-links">
+            {% for group in groups %}
+                <a class="teacher-group-chip" href="{{ url_for('group_detail', group_id=group.id) }}" style="border-left: 6px solid {{ group.display_color }};">
+                    <span class="color-pill" style="{{ color_badge_style(group.display_color) }}">{{ group.name }}</span>
+                    <small>{{ group.subject.name }} · {{ group.level.name }}</small>
+                </a>
+            {% else %}
+                <p class="muted">Aucun groupe lié à ce professeur.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>Créneaux du professeur</h2>
+            <p class="muted">Tous les cours attribués à ce professeur sont listés ci-dessous.</p>
+        </div>
+        <span class="badge info">{{ schedules|length }} créneau(x)</span>
+    </div>
+    <div class="teacher-group-links">
+        {% for slot in schedules %}
+            <a class="teacher-group-chip" href="{{ url_for('schedule_detail', schedule_id=slot.id) }}">
+                <strong>{{ slot.group.name }}</strong>
+                <small>{{ weekday_label(slot.lesson_date.weekday()) }} · {{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }} · {{ slot.classroom.name }}</small>
+            </a>
+        {% else %}
+            <p class="muted">Aucun créneau pour ce professeur.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
