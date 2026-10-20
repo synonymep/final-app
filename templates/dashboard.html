@@ -101,18 +101,18 @@
                             <strong class="course-time">{{ item.start_time.strftime('%H:%M') }} - {{ item.end_time.strftime('%H:%M') }}</strong>
                             <span class="badge neutral">Aujourd’hui</span>
                         </div>
-                        <div class="course-info-stack course-info-stack-clean">
-                            <div class="course-line-item course-line-item-clean">
+                        <div class="course-info-stack">
+                            <div class="course-line-item">
                                 <span>Groupe</span>
-                                <a class="course-link-value" href="{{ url_for('group_detail', group_id=item.group.id) }}">{{ item.group.name }}</a>
+                                <a class="color-pill clickable-pill" style="{{ color_badge_style(item.group.display_color) }}" href="{{ url_for('group_detail', group_id=item.group.id) }}">{{ item.group.name }}</a>
                             </div>
-                            <div class="course-line-item course-line-item-clean">
+                            <div class="course-line-item">
                                 <span>Professeur</span>
-                                <a class="course-link-value" href="{{ url_for('teacher_detail', teacher_id=item.teacher.id) }}">{{ item.teacher.full_name }}</a>
+                                <a class="color-pill clickable-pill" style="{{ color_badge_style(item.teacher.color or item.group.display_color) }}" href="{{ url_for('teacher_detail', teacher_id=item.teacher.id) }}">{{ item.teacher.full_name }}</a>
                             </div>
-                            <div class="course-line-item course-line-item-clean">
+                            <div class="course-line-item">
                                 <span>Salle</span>
-                                <strong class="course-plain-value-visible">{{ item.classroom.name if item.classroom else 'Non définie' }}</strong>
+                                <strong>{{ item.classroom.name }}</strong>
                             </div>
                         </div>
                         <p class="course-board-hint">Clique ici pour afficher la présence dans le tableau de bord.</p>
@@ -132,7 +132,7 @@
             <div class="section-header">
                 <div>
                     <h3>Présence rapide · {{ selected_group.name }}</h3>
-                    <p class="muted quick-panel-meta">{{ selected_schedule.start_time.strftime('%H:%M') }} - {{ selected_schedule.end_time.strftime('%H:%M') }} · Salle {{ selected_schedule.classroom.name if selected_schedule.classroom else 'Non définie' }} · Cette zone reste intégrée dans le tableau de bord.</p>
+                    <p class="muted quick-panel-meta">{{ selected_schedule.start_time.strftime('%H:%M') }} - {{ selected_schedule.end_time.strftime('%H:%M') }} · Salle {{ selected_schedule.classroom.name }} · Cette zone reste intégrée dans le tableau de bord.</p>
                 </div>
                 <a href="{{ url_for('group_students', group_id=selected_group.id) }}">Fiche du groupe</a>
             </div>

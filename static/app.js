@@ -99,7 +99,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Drawer closes on navigation, escape and when switching to desktop.
+  if (navToggle) {
+    document.querySelectorAll(".sidebar a").forEach((link) => {
+      link.addEventListener("click", () => { navToggle.checked = false; });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") navToggle.checked = false;
+    });
+  }
+
   window.addEventListener("resize", () => {
+    if (navToggle && window.innerWidth > 920) navToggle.checked = false;
     applyCollapseState(localStorage.getItem(collapseKey) === "1");
   });
 

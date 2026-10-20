@@ -29,7 +29,7 @@
                 <span class="search-icon">⌕</span>
                 <input id="global-search-input" type="search" name="q" value="{{ request.args.get('q', '') if ep == 'global_search' else '' }}" placeholder="Recherche globale" autocomplete="off" aria-label="Recherche globale" enterkeyhint="search">
             </div>
-            <button type="submit" class="btn btn-light btn-quiet">OK</button>
+            <button type="submit" class="btn btn-light btn-quiet">Chercher</button>
         </form>
     </div>
     <div class="topbar-actions">
@@ -58,8 +58,11 @@
 <label for="nav-toggle" class="mobile-nav-overlay" aria-hidden="true"></label>
 <div class="layout">
     <aside class="sidebar">
-        <div class="sidebar-brand sidebar-brand-clean sidebar-brand-textonly">
+        <div class="sidebar-brand sidebar-brand-clean">
             <div class="sidebar-brand-main">
+                <div class="sidebar-brand-logo-card sidebar-brand-logo-text" aria-hidden="true">
+                    <span>SP</span>
+                </div>
                 <div class="sidebar-brand-text">
                     <strong>{{ branding.app_name }}</strong>
                     <span>{{ branding.tagline }}</span>
@@ -102,6 +105,12 @@
             {% if can('roles.view') %}<a class="nav-link {% if ep == 'roles' %}active{% endif %}" href="{{ url_for('roles') }}"><span class="nav-icon">RL</span><span class="nav-link-text">Rôles & permissions</span></a>{% endif %}
         </nav>
 
+        <div class="mobile-account-links">
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="Changer le thème"><span data-theme-icon>☾</span> <span data-theme-label>Mode sombre</span></button>
+            <a href="{{ url_for('global_search') }}">Recherche globale</a>
+            <a href="{{ url_for('account_password') }}">Mot de passe</a>
+            <a href="{{ url_for('logout') }}">Déconnexion</a>
+        </div>
         <div class="sidebar-footer muted">
             <div class="sidebar-footer-card">
                 <strong>{{ branding.company_name }}</strong>

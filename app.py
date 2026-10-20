@@ -3498,24 +3498,29 @@ def payment_create():
         payment_month = int(request.form.get("payment_month") or payment_date.month)
         payment_year = int(request.form.get("payment_year") or payment_date.year)
         student_id_value = int(request.form.get("student_id"))
-        duplicate_payment = Payment.query.filter_by(
-            student_id=student_id_value,
-            group_id=group_id,
-            payment_month=payment_month,
-            payment_year=payment_year,
-        )
-        if enrollment:
-            duplicate_payment = duplicate_payment.filter(Payment.enrollment_id == enrollment.id)
-        existing_payment = duplicate_payment.order_by(Payment.id.desc()).first()
-        if existing_payment:
-            flash("Un paiement existe déjà pour cet étudiant dans ce groupe et cette période.", "error")
-            return redirect(url_for("payment_create", student_id=student_id_value, group_id=group_id, enrollment_id=(enrollment.id if enrollment else None)))
+        # Several instalments are allowed for the same month and enrollment.
+        # Validate against the outstanding enrollment balance, not the existence
+        # of an earlier payment record.
+        if enrollment is None or enrollment.student_id != student_id_value:
+            flash("Veuillez choisir une inscription correspondant à cet étudiant.", "error")
+            return redirect(url_for("payment_create", student_id=student_id_value, group_id=group_id))
+        amount = decimal_value(request.form.get("amount"))
+        remaining = enrollment.remaining_balance
+        if amount <= 0:
+            flash("Le montant du paiement doit être supérieur à zéro.", "error")
+            return redirect(url_for("payment_create", student_id=student_id_value, group_id=group_id, enrollment_id=enrollment.id))
+        if remaining <= 0:
+            flash("Cette inscription est déjà entièrement réglée.", "error")
+            return redirect(url_for("payment_create", student_id=student_id_value, group_id=group_id, enrollment_id=enrollment.id))
+        if amount > remaining:
+            flash(f"Le montant dépasse le reste à payer ({format_money(remaining)}).", "error")
+            return redirect(url_for("payment_create", student_id=student_id_value, group_id=group_id, enrollment_id=enrollment.id))
 
         payment = Payment(
             student_id=student_id_value,
             group_id=group_id,
             enrollment_id=enrollment.id if enrollment else None,
-            amount=decimal_value(request.form.get("amount")),
+            amount=amount,
             payment_date=payment_date,
             payment_month=payment_month,
             payment_year=payment_year,

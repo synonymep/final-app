@@ -9836,258 +9836,54 @@ body.sidebar-collapsed .nav-link-text { display: none; }
   body.app-shell .stats-grid { grid-template-columns: 1fr; }
 }
 
-
-/* === Final coherent cleanup 2026-04-07 === */
-body.app-shell .topbar {
-  grid-template-columns: auto minmax(180px, 260px) minmax(0, 1fr);
-  min-height: 58px;
-  padding: 8px 10px;
-  gap: 8px;
-}
-body.app-shell .topbar-search {
-  justify-content: flex-start;
-}
-body.app-shell .topbar .global-search-form,
-body.app-shell .topbar .premium-search-form {
-  max-width: 250px;
-  gap: 6px;
-}
-body.app-shell .topbar .search-command-field,
-body.app-shell .topbar .search-field {
-  min-height: 42px;
-  padding: 0 12px 0 34px;
-  border-radius: 12px;
-}
-body.app-shell .topbar .search-icon {
-  left: 12px;
-  width: 13px;
-  height: 13px;
-  font-size: .76rem;
-}
-body.app-shell .topbar .global-search-form input,
-body.app-shell .topbar .search-command-field input {
-  min-height: 38px;
-  font-size: .84rem;
-  font-weight: 600;
-}
-body.app-shell .topbar .global-search-form .btn,
-body.app-shell .topbar .btn.btn-light.btn-quiet {
-  min-height: 42px;
-  padding: 0 12px;
-  border-radius: 12px;
-  font-size: .82rem;
-}
-body.app-shell .system-chip,
-body.app-shell .theme-toggle,
-body.app-shell .user-pill,
-body.app-shell .topbar-link-group .btn,
-body.app-shell .shell-toggle,
-body.app-shell .mobile-nav-btn {
-  min-height: 38px;
-  border-radius: 12px;
-  padding: 0 10px;
-}
-body.app-shell .system-chip-label,
-body.app-shell .user-pill-label,
-body.app-shell .theme-toggle-text {
-  font-size: .68rem;
-}
-body.app-shell .system-chip strong,
-body.app-shell .user-pill strong { font-size: .8rem; }
-body.app-shell .system-chip small,
-body.app-shell .user-pill span { font-size: .72rem; }
-body.app-shell .sidebar-brand-textonly .sidebar-brand-main {
-  align-items: flex-start;
-}
-body.app-shell .sidebar-brand-textonly .sidebar-brand-text {
-  padding-left: 0;
-}
-body.app-shell .sidebar-brand-textonly .sidebar-brand-text strong {
-  font-size: 1rem;
-}
-body.app-shell .sidebar-brand-textonly .sidebar-brand-text span {
-  font-size: .8rem;
-  line-height: 1.35;
-}
-body.app-shell .sidebar-brand-textonly .sidebar-brand-logo-card {
-  display: none !important;
-}
-body.app-shell .sidebar {
-  gap: 10px;
-}
-body.app-shell .sidebar-brand,
-body.app-shell .sidebar-footer-card {
-  padding: 12px 14px;
-}
-body.app-shell .nav-link {
-  min-height: 40px;
-  padding: 9px 10px;
-  border-radius: 12px;
-}
-body.app-shell .nav-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  font-size: .68rem;
-}
-body.app-shell .nav-link-text { font-size: .88rem; }
-body.app-shell .sidebar-section-label {
-  margin: 8px 4px 4px;
-  font-size: .69rem;
-}
-body.app-shell .page-header,
-body.app-shell .modern-page-header {
-  margin-bottom: 12px;
-}
-body.app-shell .page-header h1,
-body.app-shell h1 {
-  font-size: clamp(1.52rem, 1.8vw, 1.95rem);
-}
-body.app-shell .card,
-body.app-shell .filter-panel,
-body.app-shell .group-directory-card,
-body.app-shell .entity-nav,
-body.app-shell .relation-strip,
-body.app-shell .inner-card {
-  border-radius: 16px;
-}
-body.app-shell .group-directory-grid,
-body.app-shell .search-results-grid,
-body.app-shell .stats-grid,
-body.app-shell .hero-grid,
-body.app-shell .split-grid,
-body.app-shell .three-col-grid {
-  gap: 12px;
-}
-body.app-shell .group-directory-card,
-body.app-shell .entity-nav,
-body.app-shell .relation-strip,
-body.app-shell .filter-panel,
-body.app-shell .card {
-  padding: 14px;
-}
-body.app-shell .toolbar,
-body.app-shell .payment-toolbar,
-body.app-shell .action-bar {
-  gap: 8px;
-}
-body.app-shell .filter-field label {
-  font-size: .72rem;
-  margin-bottom: 4px;
-}
-body.app-shell .table th,
-body.app-shell .table td {
-  padding: 9px 10px;
-  font-size: .88rem;
-}
-body.app-shell .table td .muted,
-body.app-shell .table td small { font-size: .76rem; }
-body.app-shell .table th {
-  font-size: .73rem;
-  letter-spacing: .07em;
-}
-body.app-shell .course-button-list {
-  gap: 8px;
-}
-body.app-shell .course-card-pro,
-body.app-shell .course-button {
-  border-radius: 16px;
-  overflow: hidden;
-}
-body.app-shell .course-card-main-link {
-  padding: 12px 14px 10px;
-}
-body.app-shell .course-card-head {
-  margin-bottom: 8px;
-}
-body.app-shell .course-time {
-  font-size: .88rem;
-  font-weight: 800;
-}
-body.app-shell .course-card-head .badge {
-  padding: 5px 9px;
-  font-size: .68rem;
-}
-body.app-shell .course-info-stack-clean {
-  gap: 7px;
-}
-body.app-shell .course-line-item-clean {
-  display: grid;
-  grid-template-columns: 88px 1fr;
-  gap: 8px;
-  align-items: center;
-}
-body.app-shell .course-line-item-clean span:first-child {
-  min-width: 0;
-  color: #667792;
-  font-size: .72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-body.app-shell .course-link-value,
-body.app-shell .course-plain-value-visible {
-  display: inline-flex;
-  align-items: center;
-  min-height: 30px;
-  padding: 0;
-  font-size: .98rem;
-  font-weight: 800;
-  color: #1b4fd6;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-body.app-shell .course-plain-value-visible { color: #12263f; }
-body.app-shell .course-link-value:hover {
-  color: #0e3fae;
-  text-decoration: underline;
-}
-body.app-shell .course-board-hint {
-  margin-top: 8px;
-  padding: 8px 10px;
-  border-radius: 11px;
-  font-size: .77rem;
-  background: rgba(45, 114, 255, 0.08);
-  color: #23479d;
-}
-body.app-shell .course-actions-row {
-  padding: 0 14px 12px;
-  gap: 7px;
-}
-body.app-shell .course-actions-row .btn,
-body.app-shell .course-actions-row .btn-light {
-  min-height: 32px;
-  font-size: .74rem;
-  border-radius: 10px;
-}
-body.app-shell .badge,
-body.app-shell .color-pill {
-  padding: 5px 9px;
-  border-radius: 999px;
-  font-size: .72rem;
-}
-body.app-shell .student-chip-grid {
-  gap: 8px;
-}
-body.app-shell .student-chip {
-  min-height: 38px;
-  padding: 0 10px;
-  border-radius: 10px;
-  font-size: .84rem;
-}
-body.app-shell .relation-strip,
-body.app-shell .page-subnav {
-  padding: 12px 14px;
-}
-body.app-shell .entity-nav-title,
-body.app-shell .entity-nav-meta { line-height: 1.3; }
-@media (max-width: 1180px) {
+/* Mobile navigation repair: compact header and independently dismissible drawer. */
+@media (max-width: 920px) {
+  body.app-shell { --shell-topbar-h: 64px; }
   body.app-shell .topbar {
-    grid-template-columns: 1fr;
+    display: flex !important;
+    position: sticky !important;
+    top: 0;
+    z-index: 70;
+    height: 64px;
+    min-height: 64px;
+    max-height: 64px;
+    padding: 8px 12px;
+    flex-flow: row nowrap !important;
+    align-items: center;
+    justify-content: space-between;
+    overflow: visible;
+    border-radius: 0;
   }
-  body.app-shell .topbar .global-search-form,
-  body.app-shell .topbar .premium-search-form {
-    max-width: 100%;
+  body.app-shell .topbar-leading { flex: 1 1 auto; min-width: 0; }
+  body.app-shell .mobile-nav-btn { display: inline-flex !important; flex: 0 0 42px; cursor: pointer; }
+  body.app-shell .topbar .brand-wordmark { min-width: 0; }
+  body.app-shell .topbar .brand-wordmark strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  body.app-shell .topbar .topbar-sub { display: none; }
+  body.app-shell .topbar-search,
+  body.app-shell .topbar-actions,
+  body.app-shell .shell-toggle-desktop { display: none !important; }
+  body.app-shell .layout { display: block; grid-template-columns: none; }
+  body.app-shell .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    width: min(86vw, 330px) !important;
+    height: 100dvh;
+    max-height: 100dvh;
+    z-index: 110 !important;
+    overflow-y: auto;
+    transform: translateX(-110%) !important;
+    transition: transform .24s ease;
   }
+  body.app-shell #nav-toggle:checked ~ .layout .sidebar { transform: translateX(0) !important; }
+  body.app-shell .mobile-nav-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(3,9,20,.58); }
+  body.app-shell #nav-toggle:checked ~ .mobile-nav-overlay { display: block !important; }
+  body.app-shell .mobile-nav-close { display: inline-flex !important; cursor: pointer; }
+  body.app-shell .mobile-account-links { display: grid; gap: 8px; padding: 12px 8px; }
+  body.app-shell .mobile-account-links a { color: #e5efff; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 11px 13px; text-decoration: none; }
+  body.app-shell .mobile-account-links .theme-toggle { justify-content: flex-start; color: #e5efff; }
+  body.app-shell .content { min-width: 0; width: 100%; }
 }
+@media (min-width: 921px) { body.app-shell .mobile-account-links { display: none; } }
