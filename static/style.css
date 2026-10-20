@@ -9887,3 +9887,29 @@ body.sidebar-collapsed .nav-link-text { display: none; }
   body.app-shell .content { min-width: 0; width: 100%; }
 }
 @media (min-width: 921px) { body.app-shell .mobile-account-links { display: none; } }
+
+/* Correctif 2026-10-20 : ensure drawer is above its backdrop on phones.
+   .layout previously created a z-index:1 stacking context, trapping sidebar
+   under the sibling backdrop at z-index:100. */
+@media (max-width: 920px) {
+  body.app-shell .layout {
+    position: static !important;
+    z-index: auto !important;
+    transform: none !important;
+    isolation: auto !important;
+  }
+  body.app-shell .sidebar {
+    z-index: 110 !important;
+    pointer-events: auto !important;
+    visibility: hidden;
+  }
+  body.app-shell #nav-toggle:checked ~ .layout .sidebar {
+    visibility: visible !important;
+  }
+  body.app-shell .mobile-nav-overlay { z-index: 100 !important; }
+  body.app-shell .sidebar .nav-link,
+  body.app-shell .sidebar .mobile-nav-close {
+    position: relative;
+    pointer-events: auto !important;
+  }
+}

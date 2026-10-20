@@ -3498,19 +3498,20 @@ def payment_create():
         payment_month = int(request.form.get("payment_month") or payment_date.month)
         payment_year = int(request.form.get("payment_year") or payment_date.year)
         student_id_value = int(request.form.get("student_id"))
-        # Several instalments are allowed for the same month and enrollment.
-        # Validate against the outstanding enrollment balance, not the existence
-        # of an earlier payment record.
+        # Plusieurs versements possibles pour chaque mensualite.
+        # Le solde global d'inscription n'est pas le solde du mois choisi.
         if enrollment is None or enrollment.student_id != student_id_value:
             flash("Veuillez choisir une inscription correspondant à cet étudiant.", "error")
             return redirect(url_for("payment_create", student_id=student_id_value, group_id=group_id))
         amount = decimal_value(request.form.get("amount"))
-        remaining = enrollment.remaining_balance
+        due = enrollment.monthly_amount
+        already_paid = monthly_paid_amount(enrollment, payment_month, payment_year)
+        remaining = due - already_paid
         if amount <= 0:
             flash("Le montant du paiement doit être supérieur à zéro.", "error")
             return redirect(url_for("payment_create", student_id=student_id_value, group_id=group_id, enrollment_id=enrollment.id))
         if remaining <= 0:
-            flash("Cette inscription est déjà entièrement réglée.", "error")
+            flash(f"La mensualité {payment_month:02d}/{payment_year} est déjà entièrement réglée.", "error")
             return redirect(url_for("payment_create", student_id=student_id_value, group_id=group_id, enrollment_id=enrollment.id))
         if amount > remaining:
             flash(f"Le montant dépasse le reste à payer ({format_money(remaining)}).", "error")
